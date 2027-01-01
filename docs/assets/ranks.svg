@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="351" viewBox="0 0 1200 351" role="img" aria-label="D → B → A → S" font-family="Arial, Helvetica, sans-serif">
+<title>D → B → A → S</title>
+<rect width="100%" height="100%" fill="#0a0a0a"/>
+<text x="40" y="45" font-size="16" fill="#ff7868" font-weight="500" text-anchor="start" font-family="monospace" letter-spacing="1">01</text>
+<path d="M40 58h220" stroke="#353633" stroke-width="1" fill="none"/>
+<g transform="translate(150 131)">
+<path d="M-48 21L0 42 48 21" stroke="#ff7868" stroke-width="3" fill="none"/>
+<path fill="#ff7868" d="M-48 -54H48V13L0 34 -48 13Z"/>
+<text x="0" y="6" font-size="64" fill="#0a0a0a" font-weight="800" text-anchor="middle" >D</text>
+</g>
+<text x="150" y="231" font-size="20" fill="#ff7868" font-weight="600" text-anchor="middle" font-family="monospace" letter-spacing="1">FAIL ≥ 1</text>
+<path d="M291 115l12 12 -12 12" stroke="#f5f5f2" stroke-width="3" fill="none"/>
+<path d="M300 30v200" stroke="#353633" stroke-width="1" fill="none"/>
+<text x="340" y="45" font-size="16" fill="#c3cbd4" font-weight="500" text-anchor="start" font-family="monospace" letter-spacing="1">02</text>
+<path d="M340 58h220" stroke="#353633" stroke-width="1" fill="none"/>
+<g transform="translate(450 131)">
+<path d="M-48 21L0 42 48 21" stroke="#c3cbd4" stroke-width="3" fill="none"/>
+<path d="M-48 28L0 49 48 28" stroke="#c3cbd4" stroke-width="3" fill="none"/>
+<path fill="#c3cbd4" d="M-48 -54H48V13L0 34 -48 13Z"/>
+<text x="0" y="6" font-size="64" fill="#0a0a0a" font-weight="800" text-anchor="middle" >B</text>
+</g>
+<text x="450" y="231" font-size="20" fill="#c3cbd4" font-weight="600" text-anchor="middle" font-family="monospace" letter-spacing="1">0 FAIL · WARN ≥ 1</text>
+<path d="M591 115l12 12 -12 12" stroke="#f5f5f2" stroke-width="3" fill="none"/>
+<path d="M600 30v200" stroke="#353633" stroke-width="1" fill="none"/>
+<text x="640" y="45" font-size="16" fill="#ffc063" font-weight="500" text-anchor="start" font-family="monospace" letter-spacing="1">03</text>
+<path d="M640 58h220" stroke="#353633" stroke-width="1" fill="none"/>
+<g transform="translate(750 131)">
+<path d="M-48 21L0 42 48 21" stroke="#ffc063" stroke-width="3" fill="none"/>
+<path d="M-48 28L0 49 48 28" stroke="#ffc063" stroke-width="3" fill="none"/>
+<path d="M-48 35L0 56 48 35" stroke="#ffc063" stroke-width="3" fill="none"/>
+<path fill="#ffc063" d="M-48 -54H48V13L0 34 -48 13Z"/>
+<text x="0" y="6" font-size="64" fill="#0a0a0a" font-weight="800" text-anchor="middle" >A</text>
+</g>
+<text x="750" y="231" font-size="20" fill="#ffc063" font-weight="600" text-anchor="middle" font-family="monospace" letter-spacing="1">6 / 6</text>
+<path d="M891 115l12 12 -12 12" stroke="#f5f5f2" stroke-width="3" fill="none"/>
+<path d="M900 30v200" stroke="#353633" stroke-width="1" fill="none"/>
+<text x="940" y="45" font-size="16" fill="#c9f31d" font-weight="500" text-anchor="start" font-family="monospace" letter-spacing="1">04</text>
+<path d="M940 58h220" stroke="#353633" stroke-width="1" fill="none"/>
+<g transform="translate(1050 131)">
+<path d="M-48 21L0 42 48 21" stroke="#c9f31d" stroke-width="3" fill="none"/>
+<path d="M-48 28L0 49 48 28" stroke="#c9f31d" stroke-width="3" fill="none"/>
+<path d="M-48 35L0 56 48 35" stroke="#c9f31d" stroke-width="3" fill="none"/>
+<path d="M-48 42L0 63 48 42" stroke="#c9f31d" stroke-width="3" fill="none"/>
+<path fill="#c9f31d" d="M-48 -54H48V13L0 34 -48 13Z"/>
+<text x="0" y="6" font-size="64" fill="#0a0a0a" font-weight="800" text-anchor="middle" >S</text>
+</g>
+<text x="1050" y="231" font-size="20" fill="#c9f31d" font-weight="600" text-anchor="middle" font-family="monospace" letter-spacing="1">A + CDP</text>
+<rect y="265" width="1200" height="86" fill="#c9f31d"/><text x="40" y="318" font-size="26" fill="#0a0a0a" font-weight="700" text-anchor="start" font-family="monospace" letter-spacing="1">S  /  TARGET</text>
+<text x="314" y="318" font-size="26" fill="#0a0a0a" font-weight="700" text-anchor="start" font-family="monospace" letter-spacing="1">4× CPU ≥ 55 FPS</text>
+<text x="657" y="318" font-size="26" fill="#0a0a0a" font-weight="700" text-anchor="start" font-family="monospace" letter-spacing="1">Peak rAF ≤ 2</text>
+<text x="949" y="318" font-size="26" fill="#0a0a0a" font-weight="700" text-anchor="start" font-family="monospace" letter-spacing="1">CLS ≤ 0.05</text>
+</svg>

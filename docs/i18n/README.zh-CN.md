@@ -1,12 +1,28 @@
-[English](../../README.md) · [Türkçe](./README.tr.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [日本語](./README.ja.md) · [简体中文](./README.zh-CN.md)
+<p align="center">
+  <a href="../../README.md"><img src="../assets/lang/en.svg" width="100" alt="English"></a>
+  <a href="./README.tr.md"><img src="../assets/lang/tr.svg" width="100" alt="Türkçe"></a>
+  <a href="./README.es.md"><img src="../assets/lang/es.svg" width="100" alt="Español"></a>
+  <a href="./README.fr.md"><img src="../assets/lang/fr.svg" width="100" alt="Français"></a>
+  <a href="./README.de.md"><img src="../assets/lang/de.svg" width="100" alt="Deutsch"></a>
+  <a href="./README.ja.md"><img src="../assets/lang/ja.svg" width="100" alt="日本語"></a>
+  <a href="./README.zh-CN.md"><img src="../assets/lang/zh-CN-active.svg" width="100" alt="简体中文"></a>
+</p>
 
-# awwwards-qa
+<h1 id="awwwards-qa"><img src="../assets/hero.svg" width="100%" alt="awwwards-qa"></h1>
 
 在向 Awwwards 提交网站前，扫描源代码中的风险模式，并在运行中的预览站点检查滚动卡顿、布局偏移和交互故障。
 
 [![v2.0.0](https://img.shields.io/badge/version-2.0.0-0a0a0a?style=flat-square)](../../package.json) [![MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](../../LICENSE) [![stack | TypeScript · Rust · Go](https://img.shields.io/badge/stack-TypeScript%20%C2%B7%20Rust%20%C2%B7%20Go-0a0a0a?style=flat-square)](#flow)
 
-[快速开始](#start) · [CLI](#cli) · [架构](#flow) · [六大审计维度](#matrix) · [提交前就绪等级](#ranks) · [CI](#ci) · [故障排查](#faq)
+<p align="center">
+  <a href="#start"><kbd>01 · 快速开始</kbd></a>
+  <a href="#cli"><kbd>02 · CLI</kbd></a>
+  <a href="#flow"><kbd>03 · 架构</kbd></a>
+  <a href="#matrix"><kbd>04 · 六大审计维度</kbd></a>
+  <a href="#ranks"><kbd>05 · 提交前就绪等级</kbd></a>
+  <a href="#ci"><kbd>06 · CI</kbd></a>
+  <a href="#faq"><kbd>07 · 故障排查</kbd></a>
+</p>
 
 <a id="start"></a>
 ## 快速开始
@@ -85,6 +101,7 @@ go -C cmd/fast-scan run . scan ../../../my-site --json
 ## 架构
 
 ~~~mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#101110","primaryTextColor":"#f5f5f5","primaryBorderColor":"#767971","lineColor":"#829b21","edgeLabelBackground":"#181918","secondaryColor":"#181918","tertiaryColor":"#181918"}}}%%
 flowchart TD
     A["Tier 1 · Static scan"] --> T["Strict TypeScript"]
     A --> R["Rust · std"]
@@ -96,6 +113,8 @@ flowchart TD
     B --> C["Tier 3 · SKILL.md · Autonomous Repair Loop"]
     C -->|Fix and rescan| A
     C -->|Both exit 0| D["Human review"]
+    classDef gate fill:#c9f31d,color:#0a0a0a,stroke:#809819
+    class D gate
 ~~~
 
 静态分析时可从三种扫描器中任选一种。[TypeScript](../../src/static/project-scanner.ts) 读取项目依赖，在源码中匹配特定模式。[Rust](../../crates/fast-scan/src/main.rs) 仅使用标准库逐个扫描文件，而 [Go](../../cmd/fast-scan/main.go) 通过 goroutine 最多同时检查 16 个文件。不同扫描器的匹配规则和时间戳格式有所不同。
@@ -206,6 +225,8 @@ awwwards-qa/
 
 分别汇总同一版本静态和运行时[报告](../../src/types.ts)中的 `failures` 和 `warnings` 数量，选择符合条件的最高等级。这是供团队参考的建议标准，独立于 CLI 输出和官方评审。
 
+![D → B → A → S · 4× CPU ≥ 55 FPS · Peak rAF ≤ 2 · CLS ≤ 0.05](../assets/ranks.svg)
+
 | 等级 | FAIL | WARN | Exit Code | 附加条件 |
 | --- | ---: | ---: | ---: | --- |
 | **RANK D · Draft Build** | ≥ 1 | — | 1 | — |
@@ -220,6 +241,29 @@ awwwards-qa/
 ~~~markdown
 [![Awwwards QA: Jury Ready](https://img.shields.io/badge/Awwwards%20QA-Jury%20Ready-0a0a0a?style=flat-square)](https://github.com/aydinogluomer-sys/awwwards-qa)
 ~~~
+
+[![Awwwards QA · Rank D](https://img.shields.io/badge/Awwwards%20QA-Rank%20D-ff7868?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank B](https://img.shields.io/badge/Awwwards%20QA-Rank%20B-c3cbd4?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank A](https://img.shields.io/badge/Awwwards%20QA-Rank%20A-ffc063?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank S](https://img.shields.io/badge/Awwwards%20QA-Rank%20S-c9f31d?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+
+<details>
+<summary>复制等级徽章</summary>
+
+~~~markdown
+[![Awwwards QA · Rank D](https://img.shields.io/badge/Awwwards%20QA-Rank%20D-ff7868?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank B](https://img.shields.io/badge/Awwwards%20QA-Rank%20B-c3cbd4?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank A](https://img.shields.io/badge/Awwwards%20QA-Rank%20A-ffc063?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank S](https://img.shields.io/badge/Awwwards%20QA-Rank%20S-c9f31d?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+</details>
 
 <a id="ci"></a>
 ## GitHub Actions · CI Gatekeeper

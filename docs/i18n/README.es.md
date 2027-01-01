@@ -1,12 +1,28 @@
-[English](../../README.md) · [Türkçe](./README.tr.md) · [Español](./README.es.md) · [Français](./README.fr.md) · [Deutsch](./README.de.md) · [日本語](./README.ja.md) · [简体中文](./README.zh-CN.md)
+<p align="center">
+  <a href="../../README.md"><img src="../assets/lang/en.svg" width="100" alt="English"></a>
+  <a href="./README.tr.md"><img src="../assets/lang/tr.svg" width="100" alt="Türkçe"></a>
+  <a href="./README.es.md"><img src="../assets/lang/es-active.svg" width="100" alt="Español"></a>
+  <a href="./README.fr.md"><img src="../assets/lang/fr.svg" width="100" alt="Français"></a>
+  <a href="./README.de.md"><img src="../assets/lang/de.svg" width="100" alt="Deutsch"></a>
+  <a href="./README.ja.md"><img src="../assets/lang/ja.svg" width="100" alt="日本語"></a>
+  <a href="./README.zh-CN.md"><img src="../assets/lang/zh-CN.svg" width="100" alt="简体中文"></a>
+</p>
 
-# awwwards-qa
+<h1 id="awwwards-qa"><img src="../assets/hero.svg" width="100%" alt="awwwards-qa"></h1>
 
 Antes de presentar un sitio a Awwwards, busca patrones de riesgo en el código y comprueba en la vista previa si hay tirones al desplazarse, desplazamientos de layout (CLS) o interacciones rotas.
 
 [![v2.0.0](https://img.shields.io/badge/version-2.0.0-0a0a0a?style=flat-square)](../../package.json) [![MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](../../LICENSE) [![stack | TypeScript · Rust · Go](https://img.shields.io/badge/stack-TypeScript%20%C2%B7%20Rust%20%C2%B7%20Go-0a0a0a?style=flat-square)](#flow)
 
-[Inicio rápido](#start) · [CLI](#cli) · [Arquitectura](#flow) · [Seis pilares de auditoría](#matrix) · [Niveles de preparación](#ranks) · [CI](#ci) · [Resolución de problemas](#faq)
+<p align="center">
+  <a href="#start"><kbd>01 · Inicio rápido</kbd></a>
+  <a href="#cli"><kbd>02 · CLI</kbd></a>
+  <a href="#flow"><kbd>03 · Arquitectura</kbd></a>
+  <a href="#matrix"><kbd>04 · Seis pilares de auditoría</kbd></a>
+  <a href="#ranks"><kbd>05 · Niveles de preparación</kbd></a>
+  <a href="#ci"><kbd>06 · CI</kbd></a>
+  <a href="#faq"><kbd>07 · Resolución de problemas</kbd></a>
+</p>
 
 <a id="start"></a>
 ## Inicio rápido
@@ -85,6 +101,7 @@ go -C cmd/fast-scan run . scan ../../../my-site --json
 ## Arquitectura
 
 ~~~mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#101110","primaryTextColor":"#f5f5f5","primaryBorderColor":"#767971","lineColor":"#829b21","edgeLabelBackground":"#181918","secondaryColor":"#181918","tertiaryColor":"#181918"}}}%%
 flowchart TD
     A["Tier 1 · Static scan"] --> T["Strict TypeScript"]
     A --> R["Rust · std"]
@@ -96,6 +113,8 @@ flowchart TD
     B --> C["Tier 3 · SKILL.md · Autonomous Repair Loop"]
     C -->|Fix and rescan| A
     C -->|Both exit 0| D["Human review"]
+    classDef gate fill:#c9f31d,color:#0a0a0a,stroke:#809819
+    class D gate
 ~~~
 
 Para el análisis estático, elige una de las tres herramientas. [TypeScript](../../src/static/project-scanner.ts) lee las dependencias del proyecto y busca patrones en el código. [Rust](../../crates/fast-scan/src/main.rs) analiza los archivos en serie usando solo la biblioteca estándar, mientras que [Go](../../cmd/fast-scan/main.go) usa goroutines para examinar hasta 16 archivos a la vez. Las reglas de detección y el formato de las marcas de tiempo varían según la herramienta.
@@ -206,6 +225,8 @@ Los 22 temas combinan hallazgos condicionales de la CLI y revisión humana. El a
 
 Suma por separado los recuentos de `failures` y `warnings` de los [informes](../../src/types.ts) estático y en vivo de la misma revisión. Elige el nivel más alto aplicable. Son criterios sugeridos para el equipo, independientes de la CLI y del jurado oficial.
 
+![D → B → A → S · 4× CPU ≥ 55 FPS · Peak rAF ≤ 2 · CLS ≤ 0.05](../assets/ranks.svg)
+
 | Nivel | FAIL | WARN | Exit Code | Criterios adicionales |
 | --- | ---: | ---: | ---: | --- |
 | **RANK D · Draft Build** | ≥ 1 | — | 1 | — |
@@ -220,6 +241,29 @@ Si ambas ejecuciones terminan con 0, copia esta insignia estática en tu README.
 ~~~markdown
 [![Awwwards QA: Jury Ready](https://img.shields.io/badge/Awwwards%20QA-Jury%20Ready-0a0a0a?style=flat-square)](https://github.com/aydinogluomer-sys/awwwards-qa)
 ~~~
+
+[![Awwwards QA · Rank D](https://img.shields.io/badge/Awwwards%20QA-Rank%20D-ff7868?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank B](https://img.shields.io/badge/Awwwards%20QA-Rank%20B-c3cbd4?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank A](https://img.shields.io/badge/Awwwards%20QA-Rank%20A-ffc063?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank S](https://img.shields.io/badge/Awwwards%20QA-Rank%20S-c9f31d?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+
+<details>
+<summary>Copiar una insignia de nivel</summary>
+
+~~~markdown
+[![Awwwards QA · Rank D](https://img.shields.io/badge/Awwwards%20QA-Rank%20D-ff7868?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank B](https://img.shields.io/badge/Awwwards%20QA-Rank%20B-c3cbd4?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank A](https://img.shields.io/badge/Awwwards%20QA-Rank%20A-ffc063?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank S](https://img.shields.io/badge/Awwwards%20QA-Rank%20S-c9f31d?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+</details>
 
 <a id="ci"></a>
 ## GitHub Actions · CI Gatekeeper

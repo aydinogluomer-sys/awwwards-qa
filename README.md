@@ -1,12 +1,28 @@
-[English](./README.md) · [Türkçe](./docs/i18n/README.tr.md) · [Español](./docs/i18n/README.es.md) · [Français](./docs/i18n/README.fr.md) · [Deutsch](./docs/i18n/README.de.md) · [日本語](./docs/i18n/README.ja.md) · [简体中文](./docs/i18n/README.zh-CN.md)
+<p align="center">
+  <a href="./README.md"><img src="./docs/assets/lang/en-active.svg" width="100" alt="English"></a>
+  <a href="./docs/i18n/README.tr.md"><img src="./docs/assets/lang/tr.svg" width="100" alt="Türkçe"></a>
+  <a href="./docs/i18n/README.es.md"><img src="./docs/assets/lang/es.svg" width="100" alt="Español"></a>
+  <a href="./docs/i18n/README.fr.md"><img src="./docs/assets/lang/fr.svg" width="100" alt="Français"></a>
+  <a href="./docs/i18n/README.de.md"><img src="./docs/assets/lang/de.svg" width="100" alt="Deutsch"></a>
+  <a href="./docs/i18n/README.ja.md"><img src="./docs/assets/lang/ja.svg" width="100" alt="日本語"></a>
+  <a href="./docs/i18n/README.zh-CN.md"><img src="./docs/assets/lang/zh-CN.svg" width="100" alt="简体中文"></a>
+</p>
 
-# awwwards-qa
+<h1 id="awwwards-qa"><img src="./docs/assets/hero.svg" width="100%" alt="awwwards-qa"></h1>
 
 For teams preparing an Awwwards submission, scan source files for risky patterns and test a running preview for scroll jank, layout shifts and broken interactions.
 
 [![v2.0.0](https://img.shields.io/badge/version-2.0.0-0a0a0a?style=flat-square)](./package.json) [![MIT](https://img.shields.io/badge/license-MIT-0a0a0a?style=flat-square)](./LICENSE) [![stack | TypeScript · Rust · Go](https://img.shields.io/badge/stack-TypeScript%20%C2%B7%20Rust%20%C2%B7%20Go-0a0a0a?style=flat-square)](#flow)
 
-[Quick start](#start) · [CLI](#cli) · [Architecture](#flow) · [Six audit pillars](#matrix) · [Pre-Flight Readiness Ranks](#ranks) · [CI](#ci) · [Troubleshooting](#faq)
+<p align="center">
+  <a href="#start"><kbd>01 · Quick start</kbd></a>
+  <a href="#cli"><kbd>02 · CLI</kbd></a>
+  <a href="#flow"><kbd>03 · Architecture</kbd></a>
+  <a href="#matrix"><kbd>04 · Six audit pillars</kbd></a>
+  <a href="#ranks"><kbd>05 · Pre-Flight Readiness Ranks</kbd></a>
+  <a href="#ci"><kbd>06 · CI</kbd></a>
+  <a href="#faq"><kbd>07 · Troubleshooting</kbd></a>
+</p>
 
 <a id="start"></a>
 ## Quick start
@@ -85,6 +101,7 @@ go -C cmd/fast-scan run . scan ../../../my-site --json
 ## Architecture
 
 ~~~mermaid
+%%{init: {"theme":"base","themeVariables":{"primaryColor":"#101110","primaryTextColor":"#f5f5f5","primaryBorderColor":"#767971","lineColor":"#829b21","edgeLabelBackground":"#181918","secondaryColor":"#181918","tertiaryColor":"#181918"}}}%%
 flowchart TD
     A["Tier 1 · Static scan"] --> T["Strict TypeScript"]
     A --> R["Rust · std"]
@@ -96,6 +113,8 @@ flowchart TD
     B --> C["Tier 3 · SKILL.md · Autonomous Repair Loop"]
     C -->|Fix and rescan| A
     C -->|Both exit 0| D["Human review"]
+    classDef gate fill:#c9f31d,color:#0a0a0a,stroke:#809819
+    class D gate
 ~~~
 
 For a static scan, choose one of three tools. [TypeScript](./src/static/project-scanner.ts) reads project dependencies and looks for patterns in the source. The [Rust](./crates/fast-scan/src/main.rs) scanner uses only the standard library and checks files sequentially, while [Go](./cmd/fast-scan/main.go) uses goroutines to inspect up to 16 files at once. Match rules and timestamp formats vary by scanner.
@@ -206,6 +225,8 @@ The 22 topics combine conditional CLI findings and human review. Static matches 
 
 Add `failures` and `warnings` counts across the static and live [reports](./src/types.ts) for one revision. Use the highest matching rank. These are suggested team criteria, independent of CLI output and official judging.
 
+![D → B → A → S · 4× CPU ≥ 55 FPS · Peak rAF ≤ 2 · CLS ≤ 0.05](./docs/assets/ranks.svg)
+
 | Rank | FAIL | WARN | Exit Code | Extra criteria |
 | --- | ---: | ---: | ---: | --- |
 | **RANK D · Draft Build** | ≥ 1 | — | 1 | — |
@@ -220,6 +241,29 @@ After both runs exit 0, copy this static badge into your README. Recheck each re
 ~~~markdown
 [![Awwwards QA: Jury Ready](https://img.shields.io/badge/Awwwards%20QA-Jury%20Ready-0a0a0a?style=flat-square)](https://github.com/aydinogluomer-sys/awwwards-qa)
 ~~~
+
+[![Awwwards QA · Rank D](https://img.shields.io/badge/Awwwards%20QA-Rank%20D-ff7868?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank B](https://img.shields.io/badge/Awwwards%20QA-Rank%20B-c3cbd4?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank A](https://img.shields.io/badge/Awwwards%20QA-Rank%20A-ffc063?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks) [![Awwwards QA · Rank S](https://img.shields.io/badge/Awwwards%20QA-Rank%20S-c9f31d?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+
+<details>
+<summary>Copy a rank badge</summary>
+
+~~~markdown
+[![Awwwards QA · Rank D](https://img.shields.io/badge/Awwwards%20QA-Rank%20D-ff7868?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank B](https://img.shields.io/badge/Awwwards%20QA-Rank%20B-c3cbd4?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank A](https://img.shields.io/badge/Awwwards%20QA-Rank%20A-ffc063?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+~~~markdown
+[![Awwwards QA · Rank S](https://img.shields.io/badge/Awwwards%20QA-Rank%20S-c9f31d?style=flat-square&labelColor=0a0a0a)](https://github.com/aydinogluomer-sys/awwwards-qa#ranks)
+~~~
+
+</details>
 
 <a id="ci"></a>
 ## GitHub Actions · CI Gatekeeper
