@@ -1,0 +1,8 @@
+node_modules/
+dist/
+target/
+fast-scan.exe
+awwwards-fast-scan.exe
+package-lock.json
+.DS_Store
+*.tsbuildinfo

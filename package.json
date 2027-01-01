@@ -1,0 +1,51 @@
+{
+  "name": "awwwards-qa",
+  "version": "2.0.0",
+  "description": "Autonomous pre-submission QA skill, static framework scanner & CDP Playwright audit engine for Awwwards SOTD and Developer Award.",
+  "type": "module",
+  "bin": {
+    "awwwards-qa": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "src",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "audit": "node ./dist/cli.js",
+    "scan": "node ./dist/cli.js scan ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aydinogluomer-sys/awwwards-qa.git"
+  },
+  "keywords": [
+    "awwwards",
+    "claude-code",
+    "agent-skills",
+    "playwright",
+    "cdp",
+    "typescript",
+    "bun",
+    "astro",
+    "svelte",
+    "nextjs",
+    "webgl",
+    "gsap",
+    "lenis",
+    "frontend-qa"
+  ],
+  "author": "Ömer Aydınoğlu",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.50.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0"
+  }
+}

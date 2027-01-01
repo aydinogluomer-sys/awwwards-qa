@@ -1,0 +1,10 @@
+[package]
+name = "awwwards-fast-scan"
+version = "2.0.0"
+edition = "2021"
+license = "MIT"
+description = "Zero-dependency native Rust static architecture scanner for awwwards-qa"
+
+[[bin]]
+name = "awwwards-fast-scan"
+path = "src/main.rs"
