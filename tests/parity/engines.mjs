@@ -80,8 +80,7 @@ function normalize(report, processExitCode) {
   };
 }
 
-export function expectedResult({ frameworks, failures, warnings }) {
-  const exitCode = failures.length > 0 ? 1 : 0;
+export function expectedResult({ frameworks, failures, warnings, exitCode = failures.length > 0 ? 1 : 0 }) {
   return {
     detectedFrameworks: frameworks,
     failures: failures.map((id) => `${id}:fail`).sort(),

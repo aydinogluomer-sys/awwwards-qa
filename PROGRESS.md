@@ -1,6 +1,6 @@
 # Handoff · v2.0.0 → v2.1.0
 
-Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is commit 0a3f9f8. TASK 03B is partly done in the working tree and not committed: four verified matching defects are fixed.
+Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is commit 0a3f9f8. TASK 03B-1 (console and GSAP matching) is commit 859ee99. TASK 03B-2 (import and cleanup parity) is done and committed after it. TASK 03B-3 has not started.
 
 ## Verified Windows environment · 2027-01-02
 
@@ -82,7 +82,7 @@ Migration: projects that relied on links below the target being followed by Type
 
 Skipped: the file symlink case in each engine, because this Windows machine has no Developer Mode or elevation. Directory links were tested with junctions, and permission errors with real icacls denials that are verified before each assertion. The TASK 02 Go tests changed only in how they call detectStack. All four runs report this repository as vanilla with exit 0. Exit codes were also read from $LASTEXITCODE in PowerShell 7, and for Node.js in Windows PowerShell 5.1. Nothing was run on Linux or macOS.
 
-## TASK 03B, part 1 · Console and GSAP matching · 2027-01-02
+## TASK 03B-1 · Console and GSAP matching · 2027-01-02
 
 Four independently verified defects, reproduced in the engines before the fix:
 
@@ -109,11 +109,48 @@ Cases are in tests/fixtures/source-matching.json and run in every engine and in 
 | cargo test, go test, go vet, clippy, fmt --check, typecheck, build | not run | exit 0 |
 | Self scan, Node.js, Go and Rust | not run | vanilla, no findings, exit 0 |
 
+The total rose from 466 to 467 because the gsap/ScrollTrigger unit test was added after the before run. No test was removed or split.
+
 The after run used one process per engine and suite instead of `npm test`. The four skips are the file symlink cases from TASK 03. Nothing was run on Linux or macOS.
 
-## Next task · v2.1.0 TASK 03B, part 2
+## TASK 03B-2 · Import and cleanup parity · 2027-01-02
 
-Proposed: the remaining source import and sourcemap matching differences listed under Known gaps. Not started.
+Fixed: console text in strings failed #1, lenis-extra counted as Lenis, and commented or quoted cleanup, dispose and ticker calls counted as real. Import rules differed between engines.
+
+The comment stripper became readCode in the same three source files. It keeps executable code, drops comments, template text and regular expressions, and replaces each string with an index. Import specifiers are looked up by that index, so string contents cannot match anything else. All source signals now come from one function per engine.
+
+- Usage packages: gsap, @gsap/react, lenis, @studio-freight/lenis, three, @react-three/fiber and their subpaths, with an exact package boundary. This list is separate from the package.json list, so detectedFrameworks is unchanged and @gsap/react does not appear there.
+- Runtime usage: static, side-effect and dynamic imports, re-exports, require and import equals require. Type-only forms, `typeof import()` and `import().Name` are ignored. A mixed import counts when at least one name is a value. An import whose names are all marked type is treated as type-only.
+- Markers are unchanged apart from whitespace, line breaks and whole words. kill() is still not cleanup. #5 stays a warning and now needs a call to gsap.ticker.add, not just a mention.
+- In .vue, .svelte and .astro files, quoted attributes starting with @, :, v- or on are read as code.
+
+Migration: projects can get new #4a, #4b or #5 findings when cleanup or sync exists only in comments or text, or when a subpath, @gsap/react, dynamic or require import was not seen before. Go and Rust no longer count package names outside imports.
+
+These checks find static markers. They do not prove that cleanup runs. Any .dispose() or .revert() call in any file satisfies #4a or #4b for the whole project, even on an unrelated object.
+
+Lexical limits:
+
+- Text between JSX or HTML tags is read as code, so an import or call shown there can count, and a balanced pair of quotes or backticks there can hide code.
+- JSX and Svelte expressions inside a quoted attribute, such as `class="{f()}"`, are read as text.
+- A regular expression after `)` or `}` is read as division. A comment directly after a colon is kept as code.
+- Not resolved: specifiers in template literals, even without expressions, concatenated or escaped specifiers, `import { type "name" as x }`, aliases of useGSAP, and computed access such as `console["log"]`.
+
+Tests: 96 new cases in source-matching.json. Every case there now states exitCode as well as frameworks, failures and warnings.
+
+| Check | Before | After |
+| --- | --- | --- |
+| Node.js and Bun fixtures (158 each) | 37 failed each | 158 passed each |
+| Go and Rust fixtures (158 each) | 42 failed each | 158 passed each |
+| TypeScript unit fixtures (158) | 37 failed | 158 passed |
+| All tests | 467 tests, 463 passed, 4 skipped at 859ee99 | 947 tests, 943 passed, 4 skipped |
+| typecheck, build, scan, cargo check, test, clippy, fmt --check, go test, go vet | | exit 0 |
+| Self scan, four runs | | vanilla, no findings, exit 0 |
+
+`npm test` and `npm run test:parity` were run as their parts: one build, then every test file split by engine in parallel. A one-off comparison of 400 random inputs gave equal finding IDs in TypeScript, Go and Rust. That script is not in the repository. Nothing was run on Linux or macOS.
+
+## Next task · v2.1.0 TASK 03B-3
+
+Not started. Confirmed defect: a console call in serverlessLogo.ts is skipped, because the path exemption matches "server" inside "serverless". Redesign server path matching on whole path words, and decide how to treat server, servers, serverless, webserver and camelCase names. Make case handling equal for the server and cli. exemptions. Sourcemap matching parity is the other open matching difference.
 
 ## Known gaps
 
@@ -122,8 +159,7 @@ Proposed: the remaining source import and sourcemap matching differences listed 
 - Native engines do not emit the #4a, #4b and #5 pass findings that TypeScript does. Some Go messages differ in wording.
 - crates/fast-scan/Cargo.lock is tracked since cdf59d5. The npm lockfile policy is undecided (roadmap workstream 19).
 
-- Source import rules still differ. Only TypeScript matches gsap/ScrollTrigger style subpath imports, and only Go and Rust treat an undeclared @react-three/fiber import as Three.js usage. Both were confirmed with probes and affect projects that do not declare the package.
-- From reading the code, not tested: only the #1 check ignores comments, so a commented-out import or cleanup call still counts. The TypeScript lenis pattern has no closing quote, so lenis-extra counts as Lenis. Console text inside a string still fails #1. The server and cli. path exemptions are case-sensitive only in TypeScript.
+- From reading the code, not tested: the server and cli. path exemptions are case-sensitive only in TypeScript.
 - From reading the code, not tested: TypeScript accepts flexible whitespace in sourcemap settings while the native engines need exact text, and only the native engines skip target/ directories and paths containing fast-scan.
 - cmd/fast-scan/main.go is not gofmt-formatted. This predates TASK 02 and was left alone to keep the diff small.
 - A project with only package.json still lists the #1, #3 and #9/#12 pass findings, kept for compatibility. The NO_SOURCE_FILES notice is the only sign that no source was checked.

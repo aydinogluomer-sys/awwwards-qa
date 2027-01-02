@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import type { AuditFinding, AuditReport, ScanNotice, StaticScanErrorReport, StaticScanResult } from "../types.js";
 import { CODE_EXTENSIONS, limitDetails, ScanTarget, ScanTargetError, STYLE_EXTENSIONS } from "./scan-target.js";
-import { hasConsoleCall, isServerPath } from "./source-text.js";
+import { inspectSource, isServerPath } from "./source-text.js";
 
 /** Report label and the npm packages that imply it, in report order. */
 const FRAMEWORK_PACKAGES: ReadonlyArray<readonly [label: string, packages: readonly string[]]> = [
@@ -98,13 +98,14 @@ function auditProject(root: string, started: number): AuditReport {
     }
 
     if (CODE_EXTENSIONS.has(ext) && !isServerPath(rel) && !rel.includes("cli.")) {
-      if (hasConsoleCall(content, ext)) consoleHits.push(rel);
-      if (/from\s+['"]gsap(\/[^'"]*)?['"]/.test(content)) usesGsap = true;
-      if (/gsap\.context\s*\(|useGSAP\s*\(|\.revert\s*\(|ScrollTrigger\.getAll\(\)/.test(content)) hasGsapCleanup = true;
-      if (/from\s+['"]three['"]/.test(content)) usesThree = true;
-      if (/\.dispose\s*\(/.test(content)) hasThreeDispose = true;
-      if (/from\s+['"](@studio-freight\/)?lenis/.test(content)) usesLenis = true;
-      if (/gsap\.ticker\.add/.test(content)) syncsLenisWithGsap = true;
+      const signals = inspectSource(content, ext);
+      if (signals.hasConsoleCall) consoleHits.push(rel);
+      usesGsap ||= signals.usesGsap;
+      hasGsapCleanup ||= signals.hasGsapCleanup;
+      usesThree ||= signals.usesThree;
+      hasThreeDispose ||= signals.hasThreeDispose;
+      usesLenis ||= signals.usesLenis;
+      syncsLenisWithGsap ||= signals.syncsLenisWithGsap;
     }
 
     if (STYLE_EXTENSIONS.has(ext)) {

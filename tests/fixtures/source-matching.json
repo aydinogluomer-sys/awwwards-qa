@@ -10,7 +10,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "console call in IntersectionObserver.ts is reported",
@@ -23,7 +24,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "console call below an observers directory is reported",
@@ -36,7 +38,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "console calls in server files stay exempt",
@@ -50,7 +53,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "console call in a line comment is ignored",
@@ -61,7 +65,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "console call in a line comment with CRLF is ignored",
@@ -72,7 +77,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "console call in a block comment is ignored",
@@ -83,7 +89,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "console call in a JSX comment is ignored",
@@ -94,7 +101,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "console call in an HTML comment is ignored",
@@ -105,7 +113,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "console call in a comment inside a template expression is ignored",
@@ -116,7 +125,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "console call after a comment is reported",
@@ -129,7 +139,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "URL in a string does not hide a console call",
@@ -142,7 +153,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "URL in JSX text does not hide a console call",
@@ -155,7 +167,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "comment markers in strings do not hide a console call",
@@ -168,7 +181,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "comment markers in a template literal do not hide a console call",
@@ -181,7 +195,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "comment markers in a regular expression do not hide a console call",
@@ -194,7 +209,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "unterminated block comment does not hide a console call",
@@ -207,7 +223,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "console.log with a space before the parenthesis is reported",
@@ -220,7 +237,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "console.warn with a line break before the parenthesis is reported",
@@ -233,7 +251,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "console.debug with a tab before the parenthesis is reported",
@@ -246,7 +265,8 @@
     "failures": [
       "#1"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
   },
   {
     "name": "similar console names are ignored",
@@ -257,7 +277,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "gsap-extra import is not GSAP",
@@ -268,7 +289,8 @@
       "vanilla"
     ],
     "failures": [],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 0
   },
   {
     "name": "gsap import next to gsap-extra is GSAP",
@@ -281,6 +303,1287 @@
     "failures": [
       "#4a"
     ],
-    "warnings": []
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of gsap is GSAP",
+    "files": {
+      "a.ts": "import x from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of gsap/ScrollTrigger is GSAP",
+    "files": {
+      "a.ts": "import x from \"gsap/ScrollTrigger\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of gsap/dist/ScrollTrigger is GSAP",
+    "files": {
+      "a.ts": "import x from \"gsap/dist/ScrollTrigger\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of @gsap/react is GSAP",
+    "files": {
+      "a.ts": "import x from \"@gsap/react\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of three is Three.js",
+    "files": {
+      "a.ts": "import { x } from 'three';\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4b"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of three/examples/jsm/controls/OrbitControls.js is Three.js",
+    "files": {
+      "a.ts": "import { x } from 'three/examples/jsm/controls/OrbitControls.js';\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4b"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of @react-three/fiber is Three.js",
+    "files": {
+      "a.ts": "import { x } from '@react-three/fiber';\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4b"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "undeclared import of lenis is Lenis",
+    "files": {
+      "a.ts": "import gsap from \"gsap\";\nimport Lenis from \"lenis\";\ngsap.context(() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [
+      "#5"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "undeclared import of lenis/react is Lenis",
+    "files": {
+      "a.ts": "import gsap from \"gsap\";\nimport Lenis from \"lenis/react\";\ngsap.context(() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [
+      "#5"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "undeclared import of @studio-freight/lenis is Lenis",
+    "files": {
+      "a.ts": "import gsap from \"gsap\";\nimport Lenis from \"@studio-freight/lenis\";\ngsap.context(() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [
+      "#5"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "import of @gsap/react-extra is not a known package",
+    "files": {
+      "a.ts": "import x from \"@gsap/react-extra\";\nrequire('@gsap/react-extra');\nimport(\"@gsap/react-extra\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of three-utils is not a known package",
+    "files": {
+      "a.ts": "import x from \"three-utils\";\nrequire('three-utils');\nimport(\"three-utils\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of my-three is not a known package",
+    "files": {
+      "a.ts": "import x from \"my-three\";\nrequire('my-three');\nimport(\"my-three\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of @react-three/fiber-tools is not a known package",
+    "files": {
+      "a.ts": "import x from \"@react-three/fiber-tools\";\nrequire('@react-three/fiber-tools');\nimport(\"@react-three/fiber-tools\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of ./gsap is not a known package",
+    "files": {
+      "a.ts": "import x from \"./gsap\";\nrequire('./gsap');\nimport(\"./gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of @scope/gsap is not a known package",
+    "files": {
+      "a.ts": "import x from \"@scope/gsap\";\nrequire('@scope/gsap');\nimport(\"@scope/gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of lenis-extra is not Lenis",
+    "files": {
+      "a.ts": "import gsap from \"gsap\";\nimport Lenis from \"lenis-extra\";\ngsap.context(() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of my-lenis is not Lenis",
+    "files": {
+      "a.ts": "import gsap from \"gsap\";\nimport Lenis from \"my-lenis\";\ngsap.context(() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import of @studio-freight/lenis-extra is not Lenis",
+    "files": {
+      "a.ts": "import gsap from \"gsap\";\nimport Lenis from \"@studio-freight/lenis-extra\";\ngsap.context(() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "named import is runtime usage",
+    "files": {
+      "a.ts": "import { gsap } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "namespace import is runtime usage",
+    "files": {
+      "a.ts": "import * as g from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "aliased import is runtime usage",
+    "files": {
+      "a.ts": "import { gsap as g } from 'gsap';\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "default and named import is runtime usage",
+    "files": {
+      "a.ts": "import g, { Power1 } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "side-effect import is runtime usage",
+    "files": {
+      "a.ts": "import \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "single-quoted side-effect import is runtime usage",
+    "files": {
+      "a.ts": "import 'gsap/ScrollTrigger'\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "dynamic import is runtime usage",
+    "files": {
+      "a.ts": "const m = await import(\"gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "dynamic import with then is runtime usage",
+    "files": {
+      "a.ts": "import(\n  /* webpackChunkName: \"g\" */ 'gsap'\n).then((m) => m);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "dynamic import with options is runtime usage",
+    "files": {
+      "a.ts": "import(\"gsap\", { with: {} });\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "CommonJS require is runtime usage",
+    "files": {
+      "a.ts": "const { gsap } = require(\"gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "require with whitespace is runtime usage",
+    "files": {
+      "a.ts": "const g = require (\n  'gsap'\n);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "spread require is runtime usage",
+    "files": {
+      "a.ts": "const all = {...require(\"gsap\")};\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "import equals require is runtime usage",
+    "files": {
+      "a.ts": "import g = require(\"gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "multiline import is runtime usage",
+    "files": {
+      "a.ts": "import {\n  gsap, // core\n  Power1\n}\n  from\n  \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "minified import is runtime usage",
+    "files": {
+      "a.ts": "import{gsap as g}from\"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "re-export is runtime usage",
+    "files": {
+      "a.ts": "export { gsap } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "star re-export is runtime usage",
+    "files": {
+      "a.ts": "export * from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "import after a semicolon-free export is runtime usage",
+    "files": {
+      "a.ts": "const a = 1\nexport { a }\nimport g from \"gsap\"\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "mixed value and type import is runtime usage",
+    "files": {
+      "a.ts": "import { type TweenVars, gsap } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "default import with type names is runtime usage",
+    "files": {
+      "a.ts": "import g, { type TweenVars } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "default import named type is runtime usage",
+    "files": {
+      "a.ts": "import type from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "named import of type is runtime usage",
+    "files": {
+      "a.ts": "import { type as kind } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "import inside a template expression is runtime usage",
+    "files": {
+      "a.ts": "const a = `x ${require(\"gsap\")} y`;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "import after text with apostrophes is runtime usage",
+    "files": {
+      "a.ts": "const a = \"it's\"; import g from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "type-only import is not runtime usage",
+    "files": {
+      "a.ts": "import type { TweenVars } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "type-only default import is not runtime usage",
+    "files": {
+      "a.ts": "import type G from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "type-only namespace import is not runtime usage",
+    "files": {
+      "a.ts": "import type * as G from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import with only type names is not runtime usage",
+    "files": {
+      "a.ts": "import { type A, type B as C } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "type-only re-export is not runtime usage",
+    "files": {
+      "a.ts": "export type { A } from \"gsap\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "type-only import equals is not runtime usage",
+    "files": {
+      "a.ts": "import type G = require(\"gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "type-only import after an export is not runtime usage",
+    "files": {
+      "a.ts": "const a = 1\nexport { a }\nimport type G from \"gsap\"\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "typeof import is not runtime usage",
+    "files": {
+      "a.ts": "type G = typeof import(\"gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import type query is not runtime usage",
+    "files": {
+      "a.ts": "let a: import(\"gsap\").TweenVars;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "concatenated dynamic import is not runtime usage",
+    "files": {
+      "a.ts": "import(\"gsap\" + \"/x\"); require(\"gsap\" + x); import(name);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "interpolated dynamic import is not runtime usage",
+    "files": {
+      "a.ts": "import(`gsap/${name}`);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import in a line comment is not runtime usage",
+    "files": {
+      "a.ts": "// import gsap from \"gsap\";\nexport {};\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import in a block comment is not runtime usage",
+    "files": {
+      "a.ts": "/**\n * @example\n * import gsap from \"gsap\";\n */\nexport {};\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import in a string is not runtime usage",
+    "files": {
+      "a.ts": "const a = 'import gsap from \"gsap\"'; const b = \"require('gsap')\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import in template text is not runtime usage",
+    "files": {
+      "a.ts": "const a = `\nimport gsap from \"gsap\";\n`;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "import in a regular expression is not runtime usage",
+    "files": {
+      "a.ts": "const a = /import \"gsap\"/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "package name in a string is not runtime usage",
+    "files": {
+      "a.ts": "const a = [\"gsap\", \"three\", \"@react-three/fiber\", \"@studio-freight/lenis\"];\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "method named require is not runtime usage",
+    "files": {
+      "a.ts": "loader.require(\"gsap\"); loader.import(\"gsap\");\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "Three.js and Lenis names outside imports are not usage",
+    "files": {
+      "a.ts": "import gsap from \"gsap\";\ngsap.context(() => {});\n// import \"three\"; import \"lenis\"\nconst a = \"@react-three/fiber @studio-freight/lenis\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "declared packages without imports still need cleanup",
+    "package": {
+      "dependencies": {
+        "gsap": "1",
+        "lenis": "1",
+        "three": "1"
+      }
+    },
+    "frameworks": [
+      "gsap",
+      "lenis",
+      "threejs"
+    ],
+    "files": {
+      "a.ts": "export const a = 1;\n"
+    },
+    "failures": [
+      "#4a",
+      "#4b"
+    ],
+    "warnings": [
+      "#5"
+    ],
+    "exitCode": 1
+  },
+  {
+    "name": "declared fake packages are vanilla",
+    "package": {
+      "dependencies": {
+        "gsap-extra": "1",
+        "lenis-extra": "1",
+        "three-utils": "1"
+      }
+    },
+    "files": {
+      "a.ts": "import \"gsap-extra\"; import \"lenis-extra\"; import \"three-utils\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "declared @gsap/react does not change detected frameworks",
+    "package": {
+      "dependencies": {
+        "@gsap/react": "1"
+      }
+    },
+    "files": {
+      "a.ts": "export const a = 1;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "GSAP cleanup \"gsap.context(() => {});\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\";\ngsap.context(() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "GSAP cleanup \"gsap\\n  .context (() => {});\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\";\ngsap\n  .context (() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "GSAP cleanup \"useGSAP (() => {});\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\";\nuseGSAP (() => {});\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "GSAP cleanup \"ctx?.revert\\n();\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\";\nctx?.revert\n();\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "GSAP cleanup \"ctx . revert();\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\";\nctx . revert();\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "GSAP cleanup \"ScrollTrigger\\n  .getAll ( ).length;\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\";\nScrollTrigger\n  .getAll ( ).length;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "GSAP cleanup \"gsap.context(() => {});\" in comments and literals is ignored",
+    "files": {
+      "a.ts": "import \"gsap\";\n// gsap.context(() => {});\n/* gsap.context(() => {}); */\nconst a = \"gsap.context(() => {});\", b = 'gsap.context(() => {});', c = `gsap.context(() => {});`, d = /gsap.context\\(\\(\\)\\);/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "GSAP cleanup \"useGSAP (() => {});\" in comments and literals is ignored",
+    "files": {
+      "a.ts": "import \"gsap\";\n// useGSAP (() => {});\n/* useGSAP (() => {}); */\nconst a = \"useGSAP (() => {});\", b = 'useGSAP (() => {});', c = `useGSAP (() => {});`, d = /useGSAP \\(\\(\\)\\);/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "GSAP cleanup \"ctx . revert();\" in comments and literals is ignored",
+    "files": {
+      "a.ts": "import \"gsap\";\n// ctx . revert();\n/* ctx . revert(); */\nconst a = \"ctx . revert();\", b = 'ctx . revert();', c = `ctx . revert();`, d = /ctx . revert\\(\\);/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "GSAP cleanup \"ScrollTrigger.getAll()\" in comments and literals is ignored",
+    "files": {
+      "a.ts": "import \"gsap\";\n// ScrollTrigger.getAll()\n/* ScrollTrigger.getAll() */\nconst a = \"ScrollTrigger.getAll()\", b = 'ScrollTrigger.getAll()', c = `ScrollTrigger.getAll()`, d = /ScrollTrigger.getAll\\(\\)/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "Three.js cleanup \"mesh.dispose();\" is recognized",
+    "files": {
+      "a.ts": "import \"three\";\nmesh.dispose();\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "Three.js cleanup \"mesh\\n  .dispose\\n  ();\" is recognized",
+    "files": {
+      "a.ts": "import \"three\";\nmesh\n  .dispose\n  ();\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "Three.js cleanup \"mesh.dispose();\" in comments and literals is ignored",
+    "files": {
+      "a.ts": "import \"three\";\n// mesh.dispose();\n/* mesh.dispose(); */\nconst a = \"mesh.dispose();\", b = 'mesh.dispose();', c = `mesh.dispose();`, d = /mesh.dispose\\(\\);/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4b"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "ticker synchronization \"gsap.ticker.add(f);\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\"; import \"lenis\";\ngsap.context(() => {});\ngsap.ticker.add(f);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "ticker synchronization \"gsap\\n  .ticker\\n  .add (f);\" is recognized",
+    "files": {
+      "a.ts": "import \"gsap\"; import \"lenis\";\ngsap.context(() => {});\ngsap\n  .ticker\n  .add (f);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "ticker synchronization \"gsap.ticker.add(f);\" in comments and literals is ignored",
+    "files": {
+      "a.ts": "import \"gsap\"; import \"lenis\";\ngsap.context(() => {});\n// gsap.ticker.add(f);\n/* gsap.ticker.add(f); */\nconst a = \"gsap.ticker.add(f);\", b = 'gsap.ticker.add(f);', c = `gsap.ticker.add(f);`, d = /gsap.ticker.add\\(f\\);/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [
+      "#5"
+    ],
+    "exitCode": 0
+  },
+  {
+    "name": "kill is not GSAP cleanup",
+    "files": {
+      "a.ts": "import \"gsap\";\ntween.kill();\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "cleanup in a template expression is recognized",
+    "files": {
+      "a.ts": "import \"gsap\";\nconst a = `${ctx.revert()}`;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "console call in strings, templates and regular expressions is ignored",
+    "files": {
+      "a.ts": "const a = \"console.log(1)\", b = 'console.log(1)', c = `console.log(1)`, d = /console.log(1)/;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "console call in an escaped string is ignored",
+    "files": {
+      "a.ts": "const a = \"say \\\"console.log(1)\\\"\";\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "console call in a template expression is reported",
+    "files": {
+      "a.ts": "const a = `${console.log(1)}`;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call after a string is reported",
+    "files": {
+      "a.ts": "const a = \"console.log(1)\"; console.log(a);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call split before the method is reported",
+    "files": {
+      "a.ts": "console\n  .log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call after a minified string is reported",
+    "files": {
+      "a.ts": "switch(a){case\"b\":console.log('c')}\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call between apostrophes in JSX text is reported",
+    "files": {
+      "a.jsx": "export const A = () => <p>Don't <b onClick={() => console.log(1)} /> can't, Yaşamı'nı</p>;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call between divisions is reported",
+    "files": {
+      "a.ts": "i++ / 2; console.log(1); i-- / 2;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in a Vue handler is reported",
+    "files": {
+      "a.vue": "<template><b title=\"it's\" @click=\"console.log('a')\" /></template>\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in a multiline Vue handler is reported",
+    "files": {
+      "a.vue": "<template><b v-on:click=\"\n  console.log('a')\n\" /></template>\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in an inline HTML handler is reported",
+    "files": {
+      "a.astro": "<button onclick=\"console.log(1)\">a</button>\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in a plain HTML attribute is ignored",
+    "files": {
+      "a.vue": "<template><b title=\"console.log(1)\" /></template>\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "lone backtick in markup text does not hide a console call",
+    "files": {
+      "a.vue": "<p>a ` b</p>\n<script>console.log(1);</script>\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
   }
 ]

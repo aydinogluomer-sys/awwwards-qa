@@ -34,15 +34,9 @@ ExitCode           int            `json:"exitCode"`
 type fileHit struct {
 rel            string
 unreadable     bool
-hasConsole     bool
 hasViewportTrap bool
 hasSourcemap   bool
-usesGsap       bool
-hasGsapClean   bool
-usesThree      bool
-hasThreeClean  bool
-usesLenis      bool
-hasTickerSync  bool
+sourceSignals
 }
 
 func hasAnySubstr(s string, subs []string) bool {
@@ -79,27 +73,7 @@ hit.hasSourcemap = true
 }
 
 if isCode && !isServerPath(rel) && !strings.Contains(lowerRel, "cli.") && !strings.Contains(lowerRel, "fast-scan") {
-if hasConsoleCall(content, ext) {
-hit.hasConsole = true
-}
-if hasAnySubstr(content, []string{`from "gsap"`, `from 'gsap'`}) {
-hit.usesGsap = true
-}
-if hasAnySubstr(content, []string{"gsap.context(", "useGSAP(", ".revert(", "ScrollTrigger.getAll()"}) {
-hit.hasGsapClean = true
-}
-if hasAnySubstr(content, []string{`from "three"`, `from 'three'`, "@react-three/fiber"}) {
-hit.usesThree = true
-}
-if strings.Contains(content, ".dispose(") {
-hit.hasThreeClean = true
-}
-if hasAnySubstr(content, []string{`from "lenis"`, `from 'lenis'`, "@studio-freight/lenis"}) {
-hit.usesLenis = true
-}
-if strings.Contains(content, "gsap.ticker.add") {
-hit.hasTickerSync = true
-}
+hit.sourceSignals = inspectSource(content, ext)
 }
 
 if isStyle {

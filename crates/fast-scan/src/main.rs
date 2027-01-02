@@ -122,37 +122,16 @@ fn inspect_file(root: &Path, file: &Path, acc: &mut ScanAccumulator) -> bool {
         && !lower_rel.contains("cli.")
         && !lower_rel.contains("fast-scan")
     {
-        if source::has_console_call(&content, &ext) {
+        let signals = source::inspect(&content, &ext);
+        if signals.has_console_call {
             acc.console_files.push(rel.clone());
         }
-        if content.contains("from \"gsap\"") || content.contains("from 'gsap'") {
-            acc.uses_gsap = true;
-        }
-        if content.contains("gsap.context(")
-            || content.contains("useGSAP(")
-            || content.contains(".revert(")
-            || content.contains("ScrollTrigger.getAll()")
-        {
-            acc.has_gsap_cleanup = true;
-        }
-        if content.contains("from \"three\"")
-            || content.contains("from 'three'")
-            || content.contains("@react-three/fiber")
-        {
-            acc.uses_three = true;
-        }
-        if content.contains(".dispose(") {
-            acc.has_three_dispose = true;
-        }
-        if content.contains("from \"lenis\"")
-            || content.contains("from 'lenis'")
-            || content.contains("@studio-freight/lenis")
-        {
-            acc.uses_lenis = true;
-        }
-        if content.contains("gsap.ticker.add") {
-            acc.has_ticker_sync = true;
-        }
+        acc.uses_gsap |= signals.uses_gsap;
+        acc.has_gsap_cleanup |= signals.has_gsap_cleanup;
+        acc.uses_three |= signals.uses_three;
+        acc.has_three_dispose |= signals.has_three_dispose;
+        acc.uses_lenis |= signals.uses_lenis;
+        acc.has_ticker_sync |= signals.has_ticker_sync;
     }
 
     if is_style
