@@ -17,7 +17,7 @@ function build(command, args, cwd) {
 }
 
 /**
- * Each engine compiles at most once per run. Only a missing toolchain is skipped;
+ * Each engine compiles at most once per test file. Only a missing toolchain is skipped;
  * an installed toolchain that cannot build is a test failure.
  */
 export const engines = [
@@ -52,19 +52,21 @@ export const engines = [
   }
 ];
 
-/** Runs a static scan and keeps only the fields every engine must agree on. */
-export function scan([command, ...prefix], target) {
+/** Runs the scanner with raw arguments and resolves with its output and process exit code. */
+export function run([command, ...prefix], args, options = {}) {
   return new Promise((resolve, reject) => {
-    const child = execFile(command, [...prefix, "scan", target, "--json"], (error, stdout) => {
+    const child = execFile(command, [...prefix, ...args], options, (error, stdout, stderr) => {
       // A numeric code is the scanner's own exit status; anything else means it did not run.
       if (error && typeof error.code !== "number") return reject(error);
-      try {
-        resolve(normalize(JSON.parse(stdout), child.exitCode));
-      } catch (parseError) {
-        reject(parseError);
-      }
+      resolve({ stdout, stderr, exitCode: child.exitCode });
     });
   });
+}
+
+/** Runs a static scan and keeps only the fields every engine must agree on. */
+export async function scan(command, target) {
+  const { stdout, exitCode } = await run(command, ["scan", target, "--json"]);
+  return normalize(JSON.parse(stdout), exitCode);
 }
 
 function normalize(report, processExitCode) {

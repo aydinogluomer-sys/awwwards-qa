@@ -28,7 +28,7 @@ func TestDetectStack(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(root, "package.json"), []byte(tc.pkg), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			if got := detectStack(root); !slices.Equal(got, tc.want) {
+			if got := detectStack((&targetListing{}).readPackage(root).names); !slices.Equal(got, tc.want) {
 				t.Fatalf("got %v, want %v", got, tc.want)
 			}
 		})
@@ -36,7 +36,7 @@ func TestDetectStack(t *testing.T) {
 }
 
 func TestDetectStackMissingPackageJSON(t *testing.T) {
-	if got := detectStack(t.TempDir()); !slices.Equal(got, []string{"vanilla"}) {
+	if got := detectStack((&targetListing{}).readPackage(t.TempDir()).names); !slices.Equal(got, []string{"vanilla"}) {
 		t.Fatalf("got %v, want [vanilla]", got)
 	}
 }

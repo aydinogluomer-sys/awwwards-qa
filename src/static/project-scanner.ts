@@ -1,26 +1,6 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { extname, join, relative, resolve } from "node:path";
-import type { AuditFinding, AuditReport } from "../types.js";
-
-const IGNORED_DIRS = new Set([
-  "node_modules", ".git", ".next", ".astro", ".svelte-kit",
-  "dist", "build", "out", "coverage", ".awwwards-qa"
-]);
-
-const CODE_EXTENSIONS = new Set([".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro", ".svelte", ".vue"]);
-const STYLE_EXTENSIONS = new Set([".css", ".scss", ".astro", ".svelte", ".tsx", ".jsx"]);
-
-function walkFiles(dir: string, acc: string[] = []): string[] {
-  if (!existsSync(dir)) return acc;
-  for (const entry of readdirSync(dir)) {
-    if (IGNORED_DIRS.has(entry)) continue;
-    const full = join(dir, entry);
-    const st = statSync(full);
-    if (st.isDirectory()) walkFiles(full, acc);
-    else if (st.isFile()) acc.push(full);
-  }
-  return acc;
-}
+import { resolve } from "node:path";
+import type { AuditFinding, AuditReport, ScanNotice, StaticScanErrorReport, StaticScanResult } from "../types.js";
+import { CODE_EXTENSIONS, limitDetails, ScanTarget, ScanTargetError, STYLE_EXTENSIONS } from "./scan-target.js";
 
 /** Report label and the npm packages that imply it, in report order. */
 const FRAMEWORK_PACKAGES: ReadonlyArray<readonly [label: string, packages: readonly string[]]> = [
@@ -37,29 +17,60 @@ function dependencyNames(value: unknown): string[] {
   return typeof value === "object" && value !== null && !Array.isArray(value) ? Object.keys(value) : [];
 }
 
-function detectFrameworks(rootDir: string): string[] {
-  const pkgPath = join(rootDir, "package.json");
-  if (!existsSync(pkgPath)) return ["vanilla"];
+/** Returns the declared package names, or null when the text is not a JSON object. */
+function declaredPackages(packageText: string): ReadonlySet<string> | null {
   try {
-    const raw = JSON.parse(readFileSync(pkgPath, "utf8").replace(/^\uFEFF/, "")) as {
-      dependencies?: unknown;
-      devDependencies?: unknown;
-    };
-    const declared = new Set([...dependencyNames(raw.dependencies), ...dependencyNames(raw.devDependencies)]);
-    const found = FRAMEWORK_PACKAGES
-      .filter(([, packages]) => packages.some((name) => declared.has(name)))
-      .map(([label]) => label);
-    return found.length > 0 ? found : ["vanilla"];
+    const raw: unknown = JSON.parse(packageText.replace(/^\uFEFF/, ""));
+    if (typeof raw !== "object" || raw === null || Array.isArray(raw)) return null;
+    const { dependencies, devDependencies } = raw as { dependencies?: unknown; devDependencies?: unknown };
+    return new Set([...dependencyNames(dependencies), ...dependencyNames(devDependencies)]);
   } catch {
-    return ["vanilla"];
+    return null;
   }
 }
 
-export function runStaticProjectScan(targetDir: string): AuditReport {
+function detectFrameworks(declared: ReadonlySet<string>): string[] {
+  const found = FRAMEWORK_PACKAGES
+    .filter(([, packages]) => packages.some((name) => declared.has(name)))
+    .map(([label]) => label);
+  return found.length > 0 ? found : ["vanilla"];
+}
+
+export function runStaticProjectScan(targetDir: string): StaticScanResult {
   const started = Date.now();
-  const root = resolve(targetDir);
-  const frameworks = detectFrameworks(root);
-  const files = walkFiles(root);
+  // A blank target usually comes from an unset variable, so it must not mean the current directory.
+  const root = targetDir === "" ? "" : resolve(targetDir);
+  try {
+    return auditProject(root, started);
+  } catch (err) {
+    const error = err instanceof ScanTargetError
+      ? err
+      : new ScanTargetError("FILESYSTEM_ERROR", `Scan stopped unexpectedly: ${err instanceof Error ? err.message : String(err)}`);
+    return errorReport(root, started, error);
+  }
+}
+
+function errorReport(target: string, started: number, error: ScanTargetError): StaticScanErrorReport {
+  return {
+    target,
+    mode: "static",
+    prod: false,
+    timestamp: new Date().toISOString(),
+    durationMs: Date.now() - started,
+    status: "error",
+    error: error.toScanError(),
+    passed: [],
+    warnings: [],
+    failures: [],
+    exitCode: 2
+  };
+}
+
+function auditProject(root: string, started: number): AuditReport {
+  const target = new ScanTarget(root);
+  const packageText = target.readPackageJson();
+  const declared = packageText === undefined ? null : declaredPackages(packageText);
+  const frameworks = detectFrameworks(declared ?? new Set());
 
   const passed: AuditFinding[] = [];
   const warnings: AuditFinding[] = [];
@@ -75,12 +86,9 @@ export function runStaticProjectScan(targetDir: string): AuditReport {
   let usesLenis = frameworks.includes("lenis");
   let syncsLenisWithGsap = false;
 
-  for (const file of files) {
-    const rel = relative(root, file).replace(/\\/g, "/");
-    const ext = extname(file).toLowerCase();
-    if (!CODE_EXTENSIONS.has(ext) && !STYLE_EXTENSIONS.has(ext)) continue;
-
-    const content = readFileSync(file, "utf8");
+  for (const { path, rel, ext } of target.files) {
+    const content = target.read(path);
+    if (content === undefined) continue;
 
     if (/^(astro|next|vite|svelte)\.config\./i.test(rel)) {
       if (/sourcemap\s*:\s*true/i.test(content) || /productionBrowserSourceMaps\s*:\s*true/i.test(content)) {
@@ -101,6 +109,25 @@ export function runStaticProjectScan(targetDir: string): AuditReport {
     if (STYLE_EXTENSIONS.has(ext)) {
       if (/\b(100vh|100vw|h-screen|w-screen)\b/.test(content)) vhHits.push(rel);
     }
+  }
+
+  target.assertComplete();
+  if (target.files.length === 0 && declared === null) {
+    throw new ScanTargetError(
+      "NO_SCANNABLE_FILES",
+      "Target has no supported source or style files and no valid root package.json. Ignored directories and symbolic links are not scanned. Pass the project root."
+    );
+  }
+
+  const notices: ScanNotice[] = [];
+  if (target.files.length === 0) {
+    notices.push({ code: "NO_SOURCE_FILES", message: "No source or style files found. Only package.json dependencies were checked." });
+  }
+  if (packageText !== undefined && declared === null) {
+    notices.push({ code: "INVALID_PACKAGE_JSON", message: "package.json is not a valid JSON object. Declared dependencies were not checked." });
+  }
+  if (target.skippedLinks.length > 0) {
+    notices.push({ code: "SYMLINKS_SKIPPED", message: `${target.skippedLinks.length} symbolic link(s) inside the target were not followed.`, details: limitDetails(target.skippedLinks) });
   }
 
   if (sourcemapLeaks.length > 0) {
@@ -150,6 +177,7 @@ export function runStaticProjectScan(targetDir: string): AuditReport {
     warnings,
     failures,
     detectedFrameworks: frameworks,
+    ...(notices.length > 0 ? { notices } : {}),
     exitCode
   };
 }

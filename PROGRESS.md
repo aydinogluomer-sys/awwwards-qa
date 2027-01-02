@@ -1,6 +1,6 @@
 # Handoff · v2.0.0 → v2.1.0
 
-Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is done in the working tree and not committed. TASK 03 has not started.
+Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is done in the working tree and not committed. TASK 03B has not started.
 
 ## Verified Windows environment · 2027-01-02
 
@@ -43,20 +43,63 @@ Tests: `npm test` runs everything under tests/, and `npm run test:parity` runs o
 
 All four runs report this repository as vanilla with no failures or warnings and exit 0. The parity suite also ran from Windows PowerShell 5.1 with Bun, Go and Cargo removed from PATH: 39 passed and three engines skipped.
 
-## Next task · v2.1.0 TASK 03 invalid targets
+## TASK 03 · Invalid targets and scan integrity · 2027-01-02
 
-Reject missing, non-directory, unreadable and empty targets without a clean verdict in all engines. Decide the error format and exit code first, then extend the parity suite. Not started.
+Static scan exit codes: 0 completed without failures, 1 completed with at least one failure, 2 no trustworthy verdict. Runtime audit exit codes are unchanged.
+
+Root causes:
+
+- TypeScript returned no files for a missing path, and crashed with exit 1 on files, broken links, link cycles and permission errors. It followed links out of the target.
+- Go and Rust discarded every directory and file read error. Go also skipped a target that was itself a link or had an ignored name such as dist. Rust followed links and skipped files that are not valid UTF-8.
+- No engine checked that anything had been scanned.
+
+Scan contract, implemented in src/static/scan-target.ts, cmd/fast-scan/target.go and crates/fast-scan/src/target.rs:
+
+- Eligible files are regular files ending in .ts, .tsx, .js, .jsx, .mjs, .astro, .svelte, .vue, .css or .scss, in any case, plus a root package.json that parses to an object.
+- The target may be a link. Links and junctions below it are never followed, including links to other places inside the target.
+- Any unreadable directory or eligible file gives SCAN_INCOMPLETE, even when other files already have failures.
+- A blank target is TARGET_NOT_FOUND, not the current directory.
+- A malformed package.json still means vanilla when sources exist. Without sources it is NO_SCANNABLE_FILES.
+
+Error reports keep target, mode, prod, timestamp and durationMs, and add status "error" and error { code, message, details? }. The finding arrays are empty and detectedFrameworks is absent. Codes: TARGET_NOT_FOUND, TARGET_NOT_DIRECTORY, TARGET_UNREADABLE, TARGET_EMPTY, NO_SCANNABLE_FILES, SCAN_INCOMPLETE, FILESYSTEM_ERROR. With --json the report goes to stdout and stderr stays empty. Without it the message goes to stderr and stdout stays empty.
+
+Completed reports have one optional new field, notices, with codes NO_SOURCE_FILES, INVALID_PACKAGE_JSON and SYMLINKS_SKIPPED. Notices are not findings and do not affect the exit code.
+
+Migration: projects that relied on links below the target being followed by TypeScript or Rust now get a SYMLINKS_SKIPPED notice instead of findings from those files.
+
+| Check | Before | After |
+| --- | --- | --- |
+| npm test | 351 tests, 104 failed, 4 skipped | 347 passed, 4 skipped |
+| Existing framework parity (4 × 39) | 156 passed | 156 passed |
+| Node.js scan integrity (39) | 25 failed | 38 passed, 1 skipped |
+| Bun scan integrity (39) | 25 failed | 38 passed, 1 skipped |
+| Go scan integrity (39) | 27 failed | 38 passed, 1 skipped |
+| Rust scan integrity (39) | 26 failed | 38 passed, 1 skipped |
+| npm run test:parity | not run | 308 passed, 4 skipped |
+| cargo test | 7 passed | 8 passed |
+| go test | 3 functions passed | 3 functions passed |
+| typecheck, build, scan, cargo check, clippy, fmt --check, go vet | not rerun | exit 0, no warnings |
+
+Skipped: the file symlink case in each engine, because this Windows machine has no Developer Mode or elevation. Directory links were tested with junctions, and permission errors with real icacls denials that are verified before each assertion. The TASK 02 Go tests changed only in how they call detectStack. All four runs report this repository as vanilla with exit 0. Exit codes were also read from $LASTEXITCODE in PowerShell 7, and for Node.js in Windows PowerShell 5.1. Nothing was run on Linux or macOS.
+
+## Next task · v2.1.0 TASK 03B
+
+Proposed: source import, console and sourcemap matching parity across engines, listed under Known gaps. Not started.
 
 ## Known gaps
 
-- SKILL.md mentions telemetry.cls but v2 reports CLS only via #18. Missing paths can look clean. WebGL checks may pass without simulating loss. Ranks are documented guidelines. No automated jury score or CI workflow.
-- Rust reports target with the Windows `\\?\` prefix and timestamp as `unix:<seconds>`. Other engines report a plain path and ISO 8601.
+- SKILL.md mentions telemetry.cls but v2 reports CLS only via #18. Missing paths looked clean until TASK 03. WebGL checks may pass without simulating loss. Ranks are documented guidelines. No automated jury score or CI workflow.
+- Rust reports target with the Windows `\\?\` prefix and timestamp as `unix:<seconds>`. Other engines report a plain path and ISO 8601. Rust error reports already use a plain path.
 - Native engines do not emit the #4a, #4b and #5 pass findings that TypeScript does. Some Go messages differ in wording.
-- crates/fast-scan/Cargo.lock is untracked. Lockfile policy is undecided (roadmap workstream 19).
+- crates/fast-scan/Cargo.lock is tracked since cdf59d5. The npm lockfile policy is undecided (roadmap workstream 19).
 
 - Source import rules still differ. Only TypeScript matches gsap/ScrollTrigger style subpath imports, and only Go and Rust treat an undeclared @react-three/fiber import as Three.js usage. Both were confirmed with probes and affect projects that do not declare the package.
 - From reading the code, not tested: TypeScript accepts flexible whitespace in console calls and sourcemap settings while the native engines need exact text, and only the native engines skip target/ directories and paths containing fast-scan.
 - cmd/fast-scan/main.go is not gofmt-formatted. This predates TASK 02 and was left alone to keep the diff small.
+- A project with only package.json still lists the #1, #3 and #9/#12 pass findings, kept for compatibility. The NO_SOURCE_FILES notice is the only sign that no source was checked.
+- CLI arguments are not validated. Unknown flags are ignored, the native engines cannot scan a directory given as plain "scan", and with several paths TypeScript uses the first while the native engines use the last.
+- `go run` exits 1 whenever the scanner exits 2. Build the binary when the exit code matters.
+- SKILL.md and the READMEs do not describe exit code 2, error reports or notices yet.
 - The quoted test glob needs Node.js 21 or later. No engines field states this.
 
 ## Session log format

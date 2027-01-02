@@ -3,9 +3,7 @@ package main
 import (
 "encoding/json"
 "fmt"
-"io/fs"
 "os"
-"path/filepath"
 "slices"
 "strings"
 "sync"
@@ -29,11 +27,13 @@ Passed             []AuditFinding `json:"passed"`
 Warnings           []AuditFinding `json:"warnings"`
 Failures           []AuditFinding `json:"failures"`
 DetectedFrameworks []string       `json:"detectedFrameworks"`
+Notices            []scanNotice   `json:"notices,omitempty"`
 ExitCode           int            `json:"exitCode"`
 }
 
 type fileHit struct {
 rel            string
+unreadable     bool
 hasConsole     bool
 hasViewportTrap bool
 hasSourcemap   bool
@@ -45,14 +45,6 @@ usesLenis      bool
 hasTickerSync  bool
 }
 
-func isIgnoredDir(name string) bool {
-switch name {
-case "node_modules", ".git", ".next", ".astro", ".svelte-kit", "dist", "build", "out", "coverage", "target", ".awwwards-qa":
-return true
-}
-return false
-}
-
 func hasAnySubstr(s string, subs []string) bool {
 for _, sub := range subs {
 if strings.Contains(s, sub) {
@@ -62,26 +54,20 @@ return true
 return false
 }
 
+// scanSingleFile returns false when path is not an eligible source file.
 func scanSingleFile(root, path string) (fileHit, bool) {
-ext := strings.ToLower(filepath.Ext(path))
-codeExts := []string{".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro", ".svelte", ".vue"}
-styleExts := []string{".css", ".scss", ".astro", ".svelte", ".tsx", ".jsx"}
-
-isCode := slices.Contains(codeExts, ext)
-isStyle := slices.Contains(styleExts, ext)
-if !isCode && !isStyle {
+ext := eligibleExt(path)
+if ext == "" {
 return fileHit{}, false
 }
+isCode := slices.Contains(codeExts, ext)
+isStyle := slices.Contains(styleExts, ext)
+rel := relativePath(root, path)
 
 raw, err := os.ReadFile(path)
 if err != nil {
-return fileHit{}, false
+return fileHit{rel: rel, unreadable: true}, true
 }
-rel, err := filepath.Rel(root, path)
-if err != nil {
-rel = path
-}
-rel = filepath.ToSlash(rel)
 content := string(raw)
 hit := fileHit{rel: rel}
 
@@ -144,32 +130,16 @@ target = arg
 }
 }
 
-root, err := filepath.Abs(target)
-if err != nil {
-fmt.Fprintln(os.Stderr, err)
-os.Exit(1)
+root, listing, scanErr := listTarget(target)
+if scanErr != nil {
+exitWithError(root, start, jsonOut, scanErr)
 }
 
-var paths []string
-_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, walkErr error) error {
-if walkErr != nil {
-return nil
-}
-if d.IsDir() {
-if isIgnoredDir(d.Name()) {
-return filepath.SkipDir
-}
-return nil
-}
-paths = append(paths, p)
-return nil
-})
-
-results := make(chan fileHit, len(paths))
+results := make(chan fileHit, len(listing.files))
 sem := make(chan struct{}, 16)
 var wg sync.WaitGroup
 
-for _, p := range paths {
+for _, p := range listing.files {
 wg.Add(1)
 go func(filePath string) {
 defer wg.Done()
@@ -185,7 +155,8 @@ wg.Wait()
 close(results)
 
 var consoleFiles, trapFiles, mapFiles []string
-stack := detectStack(root)
+pkg := listing.readPackage(root)
+stack := detectStack(pkg.names)
 // Declared dependencies count as usage; source imports below can only add to them.
 usesGsap := slices.Contains(stack, "gsap")
 usesThree := slices.Contains(stack, "threejs")
@@ -193,6 +164,10 @@ usesLenis := slices.Contains(stack, "lenis")
 var hasGsapClean, hasThreeClean, hasSync bool
 
 for h := range results {
+if h.unreadable {
+listing.unreadable = append(listing.unreadable, h.rel)
+continue
+}
 if h.hasConsole {
 consoleFiles = append(consoleFiles, h.rel)
 }
@@ -209,6 +184,11 @@ hasThreeClean = hasThreeClean || h.hasThreeClean
 usesLenis = usesLenis || h.usesLenis
 hasSync = hasSync || h.hasTickerSync
 }
+
+if scanErr := listing.verify(pkg); scanErr != nil {
+exitWithError(root, start, jsonOut, scanErr)
+}
+notices := listing.notices(pkg)
 
 passed := []AuditFinding{}
 warnings := []AuditFinding{}
@@ -257,6 +237,7 @@ Passed:             passed,
 Warnings:           warnings,
 Failures:           failures,
 DetectedFrameworks: stack,
+Notices:            notices,
 ExitCode:           exitCode,
 }
 
@@ -267,6 +248,12 @@ _ = enc.Encode(report)
 } else {
 fmt.Printf("[Go Native Scanner] %s (%dms) -> Passed: %d, Warnings: %d, Failures: %d\n",
 report.Target, report.DurationMs, len(passed), len(warnings), len(failures))
+for _, notice := range notices {
+fmt.Printf("  notice [%s] %s\n", notice.Code, notice.Message)
+for _, detail := range notice.Details {
+fmt.Printf("    %s\n", detail)
+}
+}
 }
 os.Exit(exitCode)
 }

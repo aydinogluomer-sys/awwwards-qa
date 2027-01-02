@@ -1,10 +1,17 @@
 mod package_json;
+mod target;
 
+use std::collections::HashSet;
 use std::env;
+use std::ffi::OsString;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::process;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
+
+use target::{ScanError, TargetListing};
+
+const EXIT_SCAN_ERROR: i32 = 2;
 
 struct ScanAccumulator {
     console_files: Vec<String>,
@@ -34,41 +41,6 @@ impl ScanAccumulator {
     }
 }
 
-fn is_ignored_dir(name: &str) -> bool {
-    matches!(
-        name,
-        "node_modules"
-            | ".git"
-            | ".next"
-            | ".astro"
-            | ".svelte-kit"
-            | "dist"
-            | "build"
-            | "out"
-            | "coverage"
-            | "target"
-            | ".awwwards-qa"
-    )
-}
-
-fn collect_files(dir: &Path, out: &mut Vec<PathBuf>) {
-    let entries = match fs::read_dir(dir) {
-        Ok(e) => e,
-        Err(_) => return,
-    };
-    for entry in entries.flatten() {
-        let path = entry.path();
-        if path.is_dir() {
-            let name = entry.file_name();
-            if !is_ignored_dir(&name.to_string_lossy()) {
-                collect_files(&path, out);
-            }
-        } else if path.is_file() {
-            out.push(path);
-        }
-    }
-}
-
 fn json_escape(input: &str) -> String {
     let mut escaped = String::with_capacity(input.len() + 4);
     for ch in input.chars() {
@@ -78,6 +50,7 @@ fn json_escape(input: &str) -> String {
             '\n' => escaped.push_str("\\n"),
             '\r' => escaped.push_str("\\r"),
             '\t' => escaped.push_str("\\t"),
+            c if c < ' ' => escaped.push_str(&format!("\\u{:04x}", c as u32)),
             c => escaped.push(c),
         }
     }
@@ -104,11 +77,7 @@ const FRAMEWORK_PACKAGES: [(&str, &[&str]); 7] = [
     ("threejs", &["three", "@react-three/fiber"]),
 ];
 
-fn detect_frameworks(root: &Path) -> Vec<&'static str> {
-    let declared = fs::read(root.join("package.json"))
-        .ok()
-        .and_then(|raw| package_json::dependency_names(&String::from_utf8_lossy(&raw)))
-        .unwrap_or_default();
+fn detect_frameworks(declared: &HashSet<String>) -> Vec<&'static str> {
     let found: Vec<&'static str> = FRAMEWORK_PACKAGES
         .iter()
         .filter(|(_, packages)| packages.iter().any(|name| declared.contains(*name)))
@@ -121,34 +90,19 @@ fn detect_frameworks(root: &Path) -> Vec<&'static str> {
     }
 }
 
-fn inspect_file(root: &Path, file: &Path, acc: &mut ScanAccumulator) {
-    let ext = file
-        .extension()
-        .map(|e| e.to_string_lossy().to_lowercase())
-        .unwrap_or_default();
+/// Returns false when the file cannot be read.
+fn inspect_file(root: &Path, file: &Path, acc: &mut ScanAccumulator) -> bool {
+    let ext = target::extension(file);
+    let is_code = target::is_code(&ext);
+    let is_style = target::is_style(&ext);
 
-    let is_code = matches!(
-        ext.as_str(),
-        "ts" | "tsx" | "js" | "jsx" | "mjs" | "astro" | "svelte" | "vue"
-    );
-    let is_style = matches!(
-        ext.as_str(),
-        "css" | "scss" | "astro" | "svelte" | "tsx" | "jsx"
-    );
-    if !is_code && !is_style {
-        return;
-    }
-
-    let content = match fs::read_to_string(file) {
-        Ok(c) => c,
-        Err(_) => return,
+    // Lossy decoding keeps files in legacy encodings in the scan, like the other engines.
+    let content = match fs::read(file) {
+        Ok(raw) => String::from_utf8_lossy(&raw).into_owned(),
+        Err(_) => return false,
     };
 
-    let rel = file
-        .strip_prefix(root)
-        .unwrap_or(file)
-        .to_string_lossy()
-        .replace('\\', "/");
+    let rel = target::relative_path(root, file);
     let lower_rel = rel.to_lowercase();
 
     let is_build_config = lower_rel.starts_with("astro.config.")
@@ -211,35 +165,95 @@ fn inspect_file(root: &Path, file: &Path, acc: &mut ScanAccumulator) {
     {
         acc.viewport_traps.push(rel);
     }
+    true
+}
+
+fn epoch_secs() -> u64 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
+}
+
+/// Formats the `,"details":[...]` suffix shared by errors and notices.
+fn details_suffix(details: &[String]) -> String {
+    if details.is_empty() {
+        String::new()
+    } else {
+        format!(
+            ",\"details\":{}",
+            format_str_list(details, target::DETAIL_LIMIT)
+        )
+    }
+}
+
+fn exit_with_error(
+    target_arg: &OsString,
+    started: Instant,
+    json_mode: bool,
+    error: &ScanError,
+) -> ! {
+    let target = target::display_path(target_arg);
+    if json_mode {
+        println!(
+            "{{\n  \"target\": \"{}\",\n  \"mode\": \"static\",\n  \"prod\": false,\n  \"timestamp\": \"unix:{}\",\n  \"durationMs\": {},\n  \"status\": \"error\",\n  \"error\": {{\"code\":\"{}\",\"message\":\"{}\"{}}},\n  \"passed\": [],\n  \"warnings\": [],\n  \"failures\": [],\n  \"exitCode\": {}\n}}",
+            json_escape(&target),
+            epoch_secs(),
+            started.elapsed().as_millis(),
+            error.code,
+            json_escape(&error.message),
+            details_suffix(&error.details),
+            EXIT_SCAN_ERROR
+        );
+    } else {
+        eprintln!("Static scan error [{}]: {}", error.code, error.message);
+        eprintln!(
+            "   Target: {}",
+            if target.is_empty() {
+                "(blank)"
+            } else {
+                &target
+            }
+        );
+        for detail in &error.details {
+            eprintln!("   {}", detail);
+        }
+    }
+    process::exit(EXIT_SCAN_ERROR);
 }
 
 fn main() {
     let started = Instant::now();
-    let mut target_arg = String::from(".");
+    let mut target_arg = OsString::from(".");
     let mut json_mode = false;
 
-    for arg in env::args().skip(1) {
+    for arg in env::args_os().skip(1) {
         if arg == "--json" {
             json_mode = true;
-        } else if !arg.starts_with('-') && arg != "scan" {
+        } else if !arg.to_string_lossy().starts_with('-') && arg != "scan" {
             target_arg = arg;
         }
     }
 
-    let root = fs::canonicalize(&target_arg).unwrap_or_else(|_| PathBuf::from(&target_arg));
-    let frameworks = detect_frameworks(&root);
-
-    let mut files = Vec::new();
-    collect_files(&root, &mut files);
+    let (root, mut listing) = TargetListing::open(&target_arg)
+        .unwrap_or_else(|error| exit_with_error(&target_arg, started, json_mode, &error));
+    let package = listing.read_package(&root);
+    let frameworks = detect_frameworks(&package.names);
 
     let mut acc = ScanAccumulator::new();
     acc.uses_gsap = frameworks.contains(&"gsap");
     acc.uses_three = frameworks.contains(&"threejs");
     acc.uses_lenis = frameworks.contains(&"lenis");
 
-    for file in &files {
-        inspect_file(&root, file, &mut acc);
+    for file in &listing.files {
+        if !inspect_file(&root, file, &mut acc) {
+            listing.unreadable.push(target::relative_path(&root, file));
+        }
     }
+    if let Some(error) = listing.verify(&package) {
+        exit_with_error(&target_arg, started, json_mode, &error);
+    }
+    let notices = listing.notices(&package);
 
     let mut passed: Vec<String> = Vec::new();
     let mut warnings: Vec<String> = Vec::new();
@@ -298,24 +312,37 @@ fn main() {
 
     let exit_code = if failures.is_empty() { 0 } else { 1 };
     let duration_ms = started.elapsed().as_millis();
-    let epoch_secs = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0);
 
     let fw_json: Vec<String> = frameworks.iter().map(|f| format!("\"{}\"", f)).collect();
+    let notices_field = if notices.is_empty() {
+        String::new()
+    } else {
+        let items: Vec<String> = notices
+            .iter()
+            .map(|n| {
+                format!(
+                    "{{\"code\":\"{}\",\"message\":\"{}\"{}}}",
+                    n.code,
+                    json_escape(&n.message),
+                    details_suffix(&n.details)
+                )
+            })
+            .collect();
+        format!("\n  \"notices\": [{}],", items.join(", "))
+    };
     let root_str = root.to_string_lossy().to_string();
 
     if json_mode {
         println!(
-            "{{\n  \"target\": \"{}\",\n  \"mode\": \"static\",\n  \"prod\": false,\n  \"timestamp\": \"unix:{}\",\n  \"durationMs\": {},\n  \"passed\": [{}],\n  \"warnings\": [{}],\n  \"failures\": [{}],\n  \"detectedFrameworks\": [{}],\n  \"exitCode\": {}\n}}",
+            "{{\n  \"target\": \"{}\",\n  \"mode\": \"static\",\n  \"prod\": false,\n  \"timestamp\": \"unix:{}\",\n  \"durationMs\": {},\n  \"passed\": [{}],\n  \"warnings\": [{}],\n  \"failures\": [{}],\n  \"detectedFrameworks\": [{}],{}\n  \"exitCode\": {}\n}}",
             json_escape(&root_str),
-            epoch_secs,
+            epoch_secs(),
             duration_ms,
             passed.join(", "),
             warnings.join(", "),
             failures.join(", "),
             fw_json.join(", "),
+            notices_field,
             exit_code
         );
     } else {
@@ -327,7 +354,23 @@ fn main() {
             warnings.len(),
             failures.len()
         );
+        for notice in &notices {
+            println!("  notice [{}] {}", notice.code, notice.message);
+            for detail in &notice.details {
+                println!("    {}", detail);
+            }
+        }
     }
 
     process::exit(exit_code);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::json_escape;
+
+    #[test]
+    fn escapes_control_characters() {
+        assert_eq!(json_escape("a\u{1}\n\"\\ş"), "a\\u0001\\n\\\"\\\\ş");
+    }
 }

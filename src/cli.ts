@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import type { AuditReport, CliOptions } from "./types.js";
+import type { AuditReport, CliOptions, StaticScanErrorReport } from "./types.js";
 import { runLiveBrowserAudit } from "./runtime/dom-network.js";
 import { runStaticProjectScan } from "./static/project-scanner.js";
 
@@ -67,8 +67,31 @@ function printHumanReport(report: AuditReport): void {
     }
   }
 
+  if (report.notices) {
+    console.log(`\nℹ️  NOTICES (${report.notices.length})`);
+    for (const n of report.notices) {
+      console.log(`   [${n.code}] ${n.message}`);
+      for (const d of n.details ?? []) console.log(`          ${d}`);
+    }
+  }
+
   console.log("=".repeat(64));
   console.log(`Completed in ${report.durationMs}ms | Exit Code: ${report.exitCode}\n`);
+}
+
+function printScanError({ target, error }: StaticScanErrorReport): void {
+  console.error(`Static scan error [${error.code}]: ${error.message}`);
+  console.error(`   Target: ${target || "(blank)"}`);
+  for (const d of error.details ?? []) console.error(`   ${d}`);
+}
+
+function runScanCommand(opts: CliOptions): void {
+  const report = runStaticProjectScan(opts.target);
+  if (opts.json) console.log(JSON.stringify(report, null, 2));
+  else if ("error" in report) printScanError(report);
+  else printHumanReport(report);
+  // Not process.exit(), which can truncate piped output.
+  process.exitCode = report.exitCode;
 }
 
 function printHelp(): void {
@@ -89,10 +112,12 @@ async function main(): Promise<void> {
     process.exit(0);
   }
 
-  const report =
-    opts.command === "scan"
-      ? runStaticProjectScan(opts.target)
-      : await runLiveBrowserAudit(opts.target, opts.prod);
+  if (opts.command === "scan") {
+    runScanCommand(opts);
+    return;
+  }
+
+  const report = await runLiveBrowserAudit(opts.target, opts.prod);
 
   if (opts.json) {
     console.log(JSON.stringify(report, null, 2));
