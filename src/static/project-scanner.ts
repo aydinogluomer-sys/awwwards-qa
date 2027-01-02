@@ -22,23 +22,33 @@ function walkFiles(dir: string, acc: string[] = []): string[] {
   return acc;
 }
 
+/** Report label and the npm packages that imply it, in report order. */
+const FRAMEWORK_PACKAGES: ReadonlyArray<readonly [label: string, packages: readonly string[]]> = [
+  ["astro", ["astro"]],
+  ["svelte", ["svelte"]],
+  ["nextjs", ["next"]],
+  ["tailwindcss", ["tailwindcss"]],
+  ["gsap", ["gsap"]],
+  ["lenis", ["lenis", "@studio-freight/lenis"]],
+  ["threejs", ["three", "@react-three/fiber"]]
+];
+
+function dependencyNames(value: unknown): string[] {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? Object.keys(value) : [];
+}
+
 function detectFrameworks(rootDir: string): string[] {
   const pkgPath = join(rootDir, "package.json");
   if (!existsSync(pkgPath)) return ["vanilla"];
   try {
-    const raw = JSON.parse(readFileSync(pkgPath, "utf8")) as {
-      dependencies?: Record<string, string>;
-      devDependencies?: Record<string, string>;
+    const raw = JSON.parse(readFileSync(pkgPath, "utf8").replace(/^\uFEFF/, "")) as {
+      dependencies?: unknown;
+      devDependencies?: unknown;
     };
-    const deps = { ...(raw.dependencies ?? {}), ...(raw.devDependencies ?? {}) };
-    const found: string[] = [];
-    if (deps["astro"]) found.push("astro");
-    if (deps["svelte"]) found.push("svelte");
-    if (deps["next"]) found.push("nextjs");
-    if (deps["tailwindcss"]) found.push("tailwindcss");
-    if (deps["gsap"]) found.push("gsap");
-    if (deps["lenis"] || deps["@studio-freight/lenis"]) found.push("lenis");
-    if (deps["three"] || deps["@react-three/fiber"]) found.push("threejs");
+    const declared = new Set([...dependencyNames(raw.dependencies), ...dependencyNames(raw.devDependencies)]);
+    const found = FRAMEWORK_PACKAGES
+      .filter(([, packages]) => packages.some((name) => declared.has(name)))
+      .map(([label]) => label);
     return found.length > 0 ? found : ["vanilla"];
   } catch {
     return ["vanilla"];

@@ -17,7 +17,9 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "audit": "node ./dist/cli.js",
-    "scan": "node ./dist/cli.js scan ."
+    "scan": "node ./dist/cli.js scan .",
+    "test": "npm run build && node --test \"tests/**/*.test.mjs\"",
+    "test:parity": "npm run build && node --test \"tests/parity/*.test.mjs\""
   },
   "repository": {
     "type": "git",

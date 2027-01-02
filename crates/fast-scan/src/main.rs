@@ -1,3 +1,5 @@
+mod package_json;
+
 use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -91,26 +93,27 @@ fn format_str_list(items: &[String], limit: usize) -> String {
     format!("[{}]", slice.join(", "))
 }
 
+/// Report label and the npm packages that imply it, in report order.
+const FRAMEWORK_PACKAGES: [(&str, &[&str]); 7] = [
+    ("astro", &["astro"]),
+    ("svelte", &["svelte"]),
+    ("nextjs", &["next"]),
+    ("tailwindcss", &["tailwindcss"]),
+    ("gsap", &["gsap"]),
+    ("lenis", &["lenis", "@studio-freight/lenis"]),
+    ("threejs", &["three", "@react-three/fiber"]),
+];
+
 fn detect_frameworks(root: &Path) -> Vec<&'static str> {
-    let pkg_path = root.join("package.json");
-    let raw = match fs::read_to_string(pkg_path) {
-        Ok(c) => c,
-        Err(_) => return vec!["vanilla"],
-    };
-    let mut found = Vec::new();
-    for (needle, label) in [
-        ("\"astro\"", "astro"),
-        ("\"svelte\"", "svelte"),
-        ("\"next\"", "nextjs"),
-        ("\"tailwindcss\"", "tailwindcss"),
-        ("\"gsap\"", "gsap"),
-        ("\"lenis\"", "lenis"),
-        ("\"three\"", "threejs"),
-    ] {
-        if raw.contains(needle) {
-            found.push(label);
-        }
-    }
+    let declared = fs::read(root.join("package.json"))
+        .ok()
+        .and_then(|raw| package_json::dependency_names(&String::from_utf8_lossy(&raw)))
+        .unwrap_or_default();
+    let found: Vec<&'static str> = FRAMEWORK_PACKAGES
+        .iter()
+        .filter(|(_, packages)| packages.iter().any(|name| declared.contains(*name)))
+        .map(|(label, _)| *label)
+        .collect();
     if found.is_empty() {
         vec!["vanilla"]
     } else {
@@ -148,16 +151,15 @@ fn inspect_file(root: &Path, file: &Path, acc: &mut ScanAccumulator) {
         .replace('\\', "/");
     let lower_rel = rel.to_lowercase();
 
-    if lower_rel.starts_with("astro.config.")
+    let is_build_config = lower_rel.starts_with("astro.config.")
         || lower_rel.starts_with("next.config.")
         || lower_rel.starts_with("vite.config.")
-        || lower_rel.starts_with("svelte.config.")
+        || lower_rel.starts_with("svelte.config.");
+    if is_build_config
+        && (content.contains("sourcemap: true")
+            || content.contains("productionBrowserSourceMaps: true"))
     {
-        if content.contains("sourcemap: true")
-            || content.contains("productionBrowserSourceMaps: true")
-        {
-            acc.sourcemap_leaks.push(rel.clone());
-        }
+        acc.sourcemap_leaks.push(rel.clone());
     }
 
     if is_code

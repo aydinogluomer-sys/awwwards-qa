@@ -1,12 +1,12 @@
 package main
 
 import (
-"bytes"
 "encoding/json"
 "fmt"
 "io/fs"
 "os"
 "path/filepath"
+"slices"
 "strings"
 "sync"
 "time"
@@ -67,8 +67,8 @@ ext := strings.ToLower(filepath.Ext(path))
 codeExts := []string{".ts", ".tsx", ".js", ".jsx", ".mjs", ".astro", ".svelte", ".vue"}
 styleExts := []string{".css", ".scss", ".astro", ".svelte", ".tsx", ".jsx"}
 
-isCode := hasAnySubstr(ext, codeExts)
-isStyle := hasAnySubstr(ext, styleExts)
+isCode := slices.Contains(codeExts, ext)
+isStyle := slices.Contains(styleExts, ext)
 if !isCode && !isStyle {
 return fileHit{}, false
 }
@@ -123,32 +123,6 @@ hit.hasViewportTrap = true
 }
 
 return hit, true
-}
-
-func detectStack(root string) []string {
-pkgBytes, err := os.ReadFile(filepath.Join(root, "package.json"))
-if err != nil {
-return []string{"vanilla"}
-}
-checks := []struct{ key, label string }{
-{`"astro"`, "astro"},
-{`"svelte"`, "svelte"},
-{`"next"`, "nextjs"},
-{`"tailwindcss"`, "tailwindcss"},
-{`"gsap"`, "gsap"},
-{`"lenis"`, "lenis"},
-{`"three"`, "threejs"},
-}
-var stack []string
-for _, c := range checks {
-if bytes.Contains(pkgBytes, []byte(c.key)) {
-stack = append(stack, c.label)
-}
-}
-if len(stack) == 0 {
-return []string{"vanilla"}
-}
-return stack
 }
 
 func capSlice(items []string, limit int) []string {
@@ -211,7 +185,12 @@ wg.Wait()
 close(results)
 
 var consoleFiles, trapFiles, mapFiles []string
-var usesGsap, hasGsapClean, usesThree, hasThreeClean, usesLenis, hasSync bool
+stack := detectStack(root)
+// Declared dependencies count as usage; source imports below can only add to them.
+usesGsap := slices.Contains(stack, "gsap")
+usesThree := slices.Contains(stack, "threejs")
+usesLenis := slices.Contains(stack, "lenis")
+var hasGsapClean, hasThreeClean, hasSync bool
 
 for h := range results {
 if h.hasConsole {
@@ -277,7 +256,7 @@ DurationMs:         time.Since(start).Milliseconds(),
 Passed:             passed,
 Warnings:           warnings,
 Failures:           failures,
-DetectedFrameworks: detectStack(root),
+DetectedFrameworks: stack,
 ExitCode:           exitCode,
 }
 

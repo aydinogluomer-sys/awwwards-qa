@@ -1,0 +1,667 @@
+[
+  {
+    "name": "01 empty package.json object",
+    "package": {},
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "01 zero-byte package.json",
+    "packageRaw": "",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "01 empty dependency objects",
+    "package": {
+      "dependencies": {},
+      "devDependencies": {}
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "02 missing package.json",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "03 keywords only",
+    "package": {
+      "keywords": [
+        "astro",
+        "svelte",
+        "next",
+        "tailwindcss",
+        "gsap",
+        "lenis",
+        "three",
+        "@studio-freight/lenis",
+        "@react-three/fiber"
+      ]
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "04 description only",
+    "package": {
+      "name": "gsap",
+      "description": "three",
+      "author": "lenis",
+      "repository": "astro"
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "05 scripts only",
+    "package": {
+      "scripts": {
+        "astro": "astro",
+        "next": "next",
+        "gsap": "gsap",
+        "lenis": "lenis",
+        "three": "three"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "06 real dependencies in reverse order",
+    "package": {
+      "dependencies": {
+        "three": "^1.0.0",
+        "lenis": "^1.0.0",
+        "gsap": "^1.0.0",
+        "tailwindcss": "^1.0.0",
+        "next": "^1.0.0",
+        "svelte": "^1.0.0",
+        "astro": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "astro",
+      "svelte",
+      "nextjs",
+      "tailwindcss",
+      "gsap",
+      "lenis",
+      "threejs"
+    ],
+    "failures": [
+      "#4a",
+      "#4b"
+    ],
+    "warnings": [
+      "#5"
+    ]
+  },
+  {
+    "name": "07 real devDependencies",
+    "package": {
+      "devDependencies": {
+        "three": "^1.0.0",
+        "gsap": "^1.0.0",
+        "astro": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "astro",
+      "gsap",
+      "threejs"
+    ],
+    "failures": [
+      "#4a",
+      "#4b"
+    ],
+    "warnings": []
+  },
+  {
+    "name": "08 mixed dependencies and devDependencies",
+    "package": {
+      "dependencies": {
+        "lenis": "^1.0.0",
+        "svelte": "^1.0.0"
+      },
+      "devDependencies": {
+        "tailwindcss": "^1.0.0",
+        "gsap": "^1.0.0",
+        "svelte": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "svelte",
+      "tailwindcss",
+      "gsap",
+      "lenis"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [
+      "#5"
+    ]
+  },
+  {
+    "name": "09 framework aliases",
+    "package": {
+      "dependencies": {
+        "@studio-freight/lenis": "^1.0.0",
+        "@react-three/fiber": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "lenis",
+      "threejs"
+    ],
+    "failures": [
+      "#4b"
+    ],
+    "warnings": []
+  },
+  {
+    "name": "10 duplicate aliases",
+    "package": {
+      "dependencies": {
+        "lenis": "^1.0.0",
+        "@react-three/fiber": "^1.0.0"
+      },
+      "devDependencies": {
+        "@studio-freight/lenis": "^1.0.0",
+        "three": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "lenis",
+      "threejs"
+    ],
+    "failures": [
+      "#4b"
+    ],
+    "warnings": []
+  },
+  {
+    "name": "11 gsap without cleanup",
+    "package": {
+      "dependencies": {
+        "gsap": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "import gsap from \"gsap\";\nexport const play = () => gsap.to(\".hero\", { x: 1 });\n"
+    },
+    "frameworks": [
+      "gsap"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": []
+  },
+  {
+    "name": "12 gsap with cleanup",
+    "package": {
+      "dependencies": {
+        "gsap": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "import gsap from \"gsap\";\nexport const mount = () => {\n  const ctx = gsap.context(() => gsap.to(\".hero\", { x: 1 }));\n  return () => ctx.revert();\n};\n"
+    },
+    "frameworks": [
+      "gsap"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "13 three without disposal",
+    "package": {
+      "dependencies": {
+        "three": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "import { BoxGeometry } from \"three\";\nexport const box = new BoxGeometry();\n"
+    },
+    "frameworks": [
+      "threejs"
+    ],
+    "failures": [
+      "#4b"
+    ],
+    "warnings": []
+  },
+  {
+    "name": "14 three with disposal",
+    "package": {
+      "dependencies": {
+        "three": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "import { BoxGeometry } from \"three\";\nexport const box = new BoxGeometry();\nexport const destroy = () => box.dispose();\n"
+    },
+    "frameworks": [
+      "threejs"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "15 gsap and lenis without ticker synchronization",
+    "package": {
+      "dependencies": {
+        "gsap": "^1.0.0",
+        "lenis": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/motion.js": "import gsap from \"gsap\";\nexport const mount = () => {\n  const ctx = gsap.context(() => gsap.to(\".hero\", { x: 1 }));\n  return () => ctx.revert();\n};\n",
+      "src/scroll.js": "import Lenis from \"lenis\";\nexport const scroll = new Lenis();\n"
+    },
+    "frameworks": [
+      "gsap",
+      "lenis"
+    ],
+    "failures": [],
+    "warnings": [
+      "#5"
+    ]
+  },
+  {
+    "name": "16 gsap and lenis with ticker synchronization",
+    "package": {
+      "dependencies": {
+        "gsap": "^1.0.0",
+        "lenis": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/motion.js": "import gsap from \"gsap\";\nexport const mount = () => {\n  const ctx = gsap.context(() => gsap.to(\".hero\", { x: 1 }));\n  return () => ctx.revert();\n};\n",
+      "src/scroll.js": "import gsap from \"gsap\";\nimport Lenis from \"lenis\";\nexport const scroll = new Lenis();\ngsap.ticker.add((time) => scroll.raf(time * 1000));\n"
+    },
+    "frameworks": [
+      "gsap",
+      "lenis"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 malformed: truncated",
+    "packageRaw": "{\"dependencies\":{\"gsap\":\"1\",\"lenis\":\"1\"}",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 malformed: trailing comma",
+    "packageRaw": "{\"dependencies\":{\"gsap\":\"1\",}}",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 malformed: trailing content",
+    "packageRaw": "{\"dependencies\":{\"gsap\":\"1\"}} extra",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 malformed: invalid number after dependencies",
+    "packageRaw": "{\"dependencies\":{\"gsap\":\"1\"},\"x\":01}",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 malformed: raw control character in string",
+    "packageRaw": "{\"dependencies\":{\"gsap\":\"1\"},\"x\":\"a\nb\"}",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 non-object root",
+    "packageRaw": "[\"dependencies\",{\"gsap\":\"1\"}]",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 null root",
+    "packageRaw": "null",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 non-object dependency containers",
+    "package": {
+      "dependencies": [
+        "gsap",
+        "lenis"
+      ],
+      "devDependencies": "three"
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 null dependencies with valid devDependencies",
+    "package": {
+      "dependencies": null,
+      "devDependencies": {
+        "astro": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "astro"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "17 non-string dependency values",
+    "package": {
+      "dependencies": {
+        "astro": null,
+        "svelte": "",
+        "next": {
+          "version": "1"
+        },
+        "tailwindcss": 0
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "astro",
+      "svelte",
+      "nextjs",
+      "tailwindcss"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "18 unicode-escaped keys",
+    "packageRaw": "{ \"\\u0064ependencies\" :\r\n\t{ \"gs\\u0061p\" : \"1\", \"@studio-freight\\/lenis\": \"1\" } }",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "gsap",
+      "lenis"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": [
+      "#5"
+    ]
+  },
+  {
+    "name": "18 escaped quotes inside strings",
+    "packageRaw": "{\"description\":\"\\\"dependencies\\\":{\\\"gsap\\\":\\\"1\\\"} \\\\\",\"x\":\"\\ud83d\\ude80 \\ud800\",\"devDependencies\":{\"astro\":\"1\"}}",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "astro"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "19 nested unrelated objects",
+    "package": {
+      "config": {
+        "dependencies": {
+          "gsap": "^1.0.0"
+        }
+      },
+      "peerDependencies": {
+        "svelte": "^1.0.0"
+      },
+      "overrides": {
+        "lenis": {
+          "three": "1"
+        }
+      },
+      "dependencies": {
+        "other": {
+          "gsap": "1"
+        }
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "19 case-variant dependency field",
+    "package": {
+      "Dependencies": {
+        "gsap": "^1.0.0"
+      },
+      "devdependencies": {
+        "three": "^1.0.0"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "19 repeated dependencies field keeps the last value",
+    "packageRaw": "{\"dependencies\":{\"gsap\":\"1\"},\"dependencies\":{\"astro\":\"1\"}}",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "astro"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "20 dependency names inside version strings",
+    "package": {
+      "dependencies": {
+        "motion": "gsap",
+        "scroll": "npm:lenis@1.0.0",
+        "scene": "three",
+        "gsap-extra": "1"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "21 source imports without declared dependencies",
+    "package": {
+      "name": "fixture"
+    },
+    "files": {
+      "src/a.js": "import gsap from \"gsap\";\nexport const play = () => gsap.to(\".hero\", { x: 1 });\n",
+      "src/b.js": "import { BoxGeometry } from \"three\";\nexport const box = new BoxGeometry();\n",
+      "src/c.js": "import Lenis from \"lenis\";\nexport const scroll = new Lenis();\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a",
+      "#4b"
+    ],
+    "warnings": [
+      "#5"
+    ]
+  },
+  {
+    "name": "21 source imports without package.json",
+    "files": {
+      "src/a.js": "import gsap from \"gsap\";\nexport const play = () => gsap.to(\".hero\", { x: 1 });\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#4a"
+    ],
+    "warnings": []
+  },
+  {
+    "name": "22 clean vanilla project",
+    "package": {
+      "name": "clean",
+      "dependencies": {
+        "left-pad": "1"
+      }
+    },
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n",
+      "src/main.css": "main { min-height: 100svh; }\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": []
+  },
+  {
+    "name": "23 UTF-8 byte order mark",
+    "packageRaw": "\ufeff{\"dependencies\":{\"astro\":\"^1.0.0\"}}",
+    "files": {
+      "src/main.js": "export const add = (a, b) => a + b;\n"
+    },
+    "frameworks": [
+      "astro"
+    ],
+    "failures": [],
+    "warnings": []
+  }
+]
