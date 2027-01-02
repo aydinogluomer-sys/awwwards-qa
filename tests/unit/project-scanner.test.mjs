@@ -9,6 +9,13 @@ before(() => {
 });
 after(() => removeTempDir(tempDir));
 
+// Not a shared fixture: the native engines do not match subpath imports yet (see PROGRESS.md).
+test("runStaticProjectScan: gsap subpath import is GSAP", () => {
+  const files = { "a.ts": "import { ScrollTrigger } from 'gsap/ScrollTrigger';\n" };
+  const report = runStaticProjectScan(writeFixture(tempDir, { files }));
+  assert.deepEqual(report.failures.map((f) => f.id), ["#4a"]);
+});
+
 for (const fixture of fixtures) {
   test(`runStaticProjectScan: ${fixture.name}`, () => {
     const report = runStaticProjectScan(writeFixture(tempDir, fixture));

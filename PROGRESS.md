@@ -1,6 +1,6 @@
 # Handoff · v2.0.0 → v2.1.0
 
-Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is done in the working tree and not committed. TASK 03B has not started.
+Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is commit 0a3f9f8. TASK 03B is partly done in the working tree and not committed: four verified matching defects are fixed.
 
 ## Verified Windows environment · 2027-01-02
 
@@ -82,9 +82,38 @@ Migration: projects that relied on links below the target being followed by Type
 
 Skipped: the file symlink case in each engine, because this Windows machine has no Developer Mode or elevation. Directory links were tested with junctions, and permission errors with real icacls denials that are verified before each assertion. The TASK 02 Go tests changed only in how they call detectStack. All four runs report this repository as vanilla with exit 0. Exit codes were also read from $LASTEXITCODE in PowerShell 7, and for Node.js in Windows PowerShell 5.1. Nothing was run on Linux or macOS.
 
-## Next task · v2.1.0 TASK 03B
+## TASK 03B, part 1 · Console and GSAP matching · 2027-01-02
 
-Proposed: source import, console and sourcemap matching parity across engines, listed under Known gaps. Not started.
+Four independently verified defects, reproduced in the engines before the fix:
+
+| Defect | Engines | Cause |
+| --- | --- | --- |
+| Console call in observer.ts is missed | all | The path exemption matched "server" inside "observer" |
+| Console call in a comment fails #1 | all | The raw file text was matched |
+| `console.log (1)` is missed | Go, Rust | Exact text match without whitespace |
+| gsap-extra import counts as GSAP | TypeScript, on Node.js and Bun | The pattern had no closing quote |
+
+The shared rules are in src/static/source-text.ts, cmd/fast-scan/source.go and crates/fast-scan/src/source.rs. Keep the three in step.
+
+- "server" preceded by "ob" or "pre" no longer exempts a path. Names such as webserver.ts stay exempt.
+- Comments are removed lexically before the #1 check. Strings, template literals and regular expressions are kept. HTML comments are removed in .astro, .svelte and .vue files. Ambiguous text is kept.
+- Go and Rust now also ignore longer names such as `myconsole.log(`.
+
+Migration: projects can get new #1 failures from observer files, and with the native engines from calls with whitespace.
+
+Cases are in tests/fixtures/source-matching.json and run in every engine and in the unit suite. The gsap/ScrollTrigger control is a TypeScript unit test only, because the native engines do not match subpaths.
+
+| Check | Before | After |
+| --- | --- | --- |
+| All tests | 466 tests, 56 failed, 4 skipped | 467 tests, 463 passed, 4 skipped |
+| cargo test, go test, go vet, clippy, fmt --check, typecheck, build | not run | exit 0 |
+| Self scan, Node.js, Go and Rust | not run | vanilla, no findings, exit 0 |
+
+The after run used one process per engine and suite instead of `npm test`. The four skips are the file symlink cases from TASK 03. Nothing was run on Linux or macOS.
+
+## Next task · v2.1.0 TASK 03B, part 2
+
+Proposed: the remaining source import and sourcemap matching differences listed under Known gaps. Not started.
 
 ## Known gaps
 
@@ -94,7 +123,8 @@ Proposed: source import, console and sourcemap matching parity across engines, l
 - crates/fast-scan/Cargo.lock is tracked since cdf59d5. The npm lockfile policy is undecided (roadmap workstream 19).
 
 - Source import rules still differ. Only TypeScript matches gsap/ScrollTrigger style subpath imports, and only Go and Rust treat an undeclared @react-three/fiber import as Three.js usage. Both were confirmed with probes and affect projects that do not declare the package.
-- From reading the code, not tested: TypeScript accepts flexible whitespace in console calls and sourcemap settings while the native engines need exact text, and only the native engines skip target/ directories and paths containing fast-scan.
+- From reading the code, not tested: only the #1 check ignores comments, so a commented-out import or cleanup call still counts. The TypeScript lenis pattern has no closing quote, so lenis-extra counts as Lenis. Console text inside a string still fails #1. The server and cli. path exemptions are case-sensitive only in TypeScript.
+- From reading the code, not tested: TypeScript accepts flexible whitespace in sourcemap settings while the native engines need exact text, and only the native engines skip target/ directories and paths containing fast-scan.
 - cmd/fast-scan/main.go is not gofmt-formatted. This predates TASK 02 and was left alone to keep the diff small.
 - A project with only package.json still lists the #1, #3 and #9/#12 pass findings, kept for compatibility. The NO_SOURCE_FILES notice is the only sign that no source was checked.
 - CLI arguments are not validated. Unknown flags are ignored, the native engines cannot scan a directory given as plain "scan", and with several paths TypeScript uses the first while the native engines use the last.

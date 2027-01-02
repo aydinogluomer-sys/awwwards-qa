@@ -1,4 +1,5 @@
 mod package_json;
+mod source;
 mod target;
 
 use std::collections::HashSet;
@@ -117,14 +118,11 @@ fn inspect_file(root: &Path, file: &Path, acc: &mut ScanAccumulator) -> bool {
     }
 
     if is_code
-        && !lower_rel.contains("server")
+        && !source::is_server_path(&rel)
         && !lower_rel.contains("cli.")
         && !lower_rel.contains("fast-scan")
     {
-        if content.contains("console.log(")
-            || content.contains("console.warn(")
-            || content.contains("console.debug(")
-        {
+        if source::has_console_call(&content, &ext) {
             acc.console_files.push(rel.clone());
         }
         if content.contains("from \"gsap\"") || content.contains("from 'gsap'") {

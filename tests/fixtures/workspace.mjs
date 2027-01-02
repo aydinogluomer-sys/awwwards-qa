@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 // Fixture sources live in JSON so that scanning this repository never reads them as code.
-export const fixtures = JSON.parse(
-  readFileSync(new URL("./framework-detection.json", import.meta.url), "utf8")
+export const fixtures = ["framework-detection.json", "source-matching.json"].flatMap((name) =>
+  JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"))
 );
 
 export function createTempDir() {

@@ -78,8 +78,8 @@ hit.hasSourcemap = true
 }
 }
 
-if isCode && !strings.Contains(lowerRel, "server") && !strings.Contains(lowerRel, "cli.") && !strings.Contains(lowerRel, "fast-scan") {
-if hasAnySubstr(content, []string{"console.log(", "console.warn(", "console.debug("}) {
+if isCode && !isServerPath(rel) && !strings.Contains(lowerRel, "cli.") && !strings.Contains(lowerRel, "fast-scan") {
+if hasConsoleCall(content, ext) {
 hit.hasConsole = true
 }
 if hasAnySubstr(content, []string{`from "gsap"`, `from 'gsap'`}) {
