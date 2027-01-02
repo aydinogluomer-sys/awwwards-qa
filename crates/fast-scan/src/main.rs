@@ -245,22 +245,22 @@ fn main() {
 
     if acc.sourcemap_leaks.is_empty() {
         passed.push(String::from(
-            r#"{"id":"#3","status":"pass","message":"No explicit production sourcemap leaks in framework configs."}"#,
+            r##"{"id":"#3","status":"pass","message":"No explicit production sourcemap leaks in framework configs."}"##,
         ));
     } else {
         failures.push(format!(
-            r#"{{"id":"#3","status":"fail","message":"Production source maps enabled in build config.","details":{}}}"#,
+            r##"{{"id":"#3","status":"fail","message":"Production source maps enabled in build config.","details":{}}}"##,
             format_str_list(&acc.sourcemap_leaks, 6)
         ));
     }
 
     if acc.console_files.is_empty() {
         passed.push(String::from(
-            r#"{"id":"#1","status":"pass","message":"Zero client-side console.log/warn/debug statements in source tree."}"#,
+            r##"{"id":"#1","status":"pass","message":"Zero client-side console.log/warn/debug statements in source tree."}"##,
         ));
     } else {
         failures.push(format!(
-            r#"{{"id":"#1","status":"fail","message":"Client-side console statements found in {} file(s).","details":{}}}"#,
+            r##"{{"id":"#1","status":"fail","message":"Client-side console statements found in {} file(s).","details":{}}}"##,
             acc.console_files.len(),
             format_str_list(&acc.console_files, 8)
         ));
@@ -268,11 +268,11 @@ fn main() {
 
     if acc.viewport_traps.is_empty() {
         passed.push(String::from(
-            r#"{"id":"#9/#12","status":"pass","message":"No 100vh/100vw or Tailwind w-screen/h-screen traps found."}"#,
+            r##"{"id":"#9/#12","status":"pass","message":"No 100vh/100vw or Tailwind w-screen/h-screen traps found."}"##,
         ));
     } else {
         warnings.push(format!(
-            r#"{{"id":"#9/#12","status":"warn","message":"Detected 100vh/100vw or h-screen/w-screen traps in {} file(s).","details":{}}}"#,
+            r##"{{"id":"#9/#12","status":"warn","message":"Detected 100vh/100vw or h-screen/w-screen traps in {} file(s).","details":{}}}"##,
             acc.viewport_traps.len(),
             format_str_list(&acc.viewport_traps, 8)
         ));
@@ -280,17 +280,17 @@ fn main() {
 
     if acc.uses_gsap && !acc.has_gsap_cleanup {
         failures.push(String::from(
-            r#"{"id":"#4a","status":"fail","message":"GSAP usage detected without gsap.context()/useGSAP()/revert() cleanup."}"#,
+            r##"{"id":"#4a","status":"fail","message":"GSAP usage detected without gsap.context()/useGSAP()/revert() cleanup."}"##,
         ));
     }
     if acc.uses_three && !acc.has_three_dispose {
         failures.push(String::from(
-            r#"{"id":"#4b","status":"fail","message":"Three.js detected without explicit .dispose() calls."}"#,
+            r##"{"id":"#4b","status":"fail","message":"Three.js detected without explicit .dispose() calls."}"##,
         ));
     }
     if acc.uses_gsap && acc.uses_lenis && !acc.has_ticker_sync {
         warnings.push(String::from(
-            r#"{"id":"#5","status":"warn","message":"Both Lenis and GSAP detected without gsap.ticker.add() synchronization."}"#,
+            r##"{"id":"#5","status":"warn","message":"Both Lenis and GSAP detected without gsap.ticker.add() synchronization."}"##,
         ));
     }
 
