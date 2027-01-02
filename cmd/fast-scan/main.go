@@ -67,9 +67,7 @@ hit := fileHit{rel: rel}
 
 lowerRel := strings.ToLower(rel)
 if strings.HasPrefix(lowerRel, "astro.config.") || strings.HasPrefix(lowerRel, "next.config.") || strings.HasPrefix(lowerRel, "vite.config.") || strings.HasPrefix(lowerRel, "svelte.config.") {
-if strings.Contains(content, "sourcemap: true") || strings.Contains(content, "productionBrowserSourceMaps: true") {
-hit.hasSourcemap = true
-}
+hit.hasSourcemap = enablesSourcemaps(content)
 }
 
 if isCode && !isServerPath(rel) && !strings.Contains(lowerRel, "cli.") && !strings.Contains(lowerRel, "fast-scan") {

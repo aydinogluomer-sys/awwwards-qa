@@ -1,6 +1,6 @@
 # Handoff · v2.0.0 → v2.1.0
 
-Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is commit 0a3f9f8. TASK 03B-1 (console and GSAP matching) is commit 859ee99. TASK 03B-2 (import and cleanup parity) is commit 779edad. TASK 03B-3 (server path matching) is done and committed after it.
+Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is commit 0a3f9f8. TASK 03B-1 (console and GSAP matching) is commit 859ee99. TASK 03B-2 (import and cleanup parity) is commit 779edad. TASK 03B-3 (server path matching) is commit 91d508f. TASK 03B-4 (sourcemap matching) is done and committed after it.
 
 ## Verified Windows environment · 2027-01-02
 
@@ -178,9 +178,29 @@ Tests: 10 new cases in source-matching.json, plus more paths in the Go and Rust 
 
 The suites ran split by engine, as in TASK 03B-2. The four skips are the file symlink cases from TASK 03. Nothing was run on Linux or macOS.
 
+## TASK 03B-4 · Sourcemap matching parity · 2027-01-02
+
+Fixed: Go and Rust missed `sourcemap:true` and other spacing. All engines reported commented-out or quoted settings. TypeScript also reported css.devSourcemap, which only affects development, and differently cased names such as sourceMap.
+
+Rule for #3 in all engines: in a root astro, next, vite or svelte config file, the exact option sourcemap or productionBrowserSourceMaps is set to the literal true in code. Comments, strings, template text and longer names do not count. It uses readCode, so the lexical limits of TASK 03B-2 apply.
+
+Migration: Go and Rust can report configs they missed before. TypeScript no longer reports devSourcemap or sourceMap.
+
+Limits, unchanged: the values "inline" and "hidden", variables, conditions and quoted option names are not detected, nor are configs in subdirectories or with .cjs, .mts or .cts extensions. "inline" does publish source maps.
+
+Tests: 16 new cases in source-matching.json. Before the fix 7 failed in Go and Rust and 6 in TypeScript.
+
+| Check | Before | After |
+| --- | --- | --- |
+| All tests | 997 tests, 993 passed, 4 skipped at 91d508f | 1077 tests, 1073 passed, 4 skipped |
+| typecheck, build, scan, cargo check, test, clippy, fmt --check, go test, go vet | exit 0 | exit 0 |
+| Self scan, four runs | vanilla, exit 0 | vanilla, no findings, exit 0 |
+
+The suites ran split by engine, as in TASK 03B-2. The four skips are the file symlink cases from TASK 03. Nothing was run on Linux or macOS.
+
 ## Next task · v2.1.0
 
-Proposed: sourcemap matching parity, listed under Known gaps. Not started.
+Proposed: directory ignore parity (target/ and fast-scan paths), listed under Known gaps. Not started.
 
 ## Known gaps
 
@@ -189,7 +209,7 @@ Proposed: sourcemap matching parity, listed under Known gaps. Not started.
 - Native engines do not emit the #4a, #4b and #5 pass findings that TypeScript does. Some Go messages differ in wording.
 - crates/fast-scan/Cargo.lock is tracked since cdf59d5. The npm lockfile policy is undecided (roadmap workstream 19).
 
-- From reading the code, not tested: TypeScript accepts flexible whitespace in sourcemap settings while the native engines need exact text, and only the native engines skip target/ directories and paths containing fast-scan.
+- From reading the code, not tested: only the native engines skip target/ directories and paths containing fast-scan.
 - cmd/fast-scan/main.go is not gofmt-formatted. This predates TASK 02 and was left alone to keep the diff small.
 - A project with only package.json still lists the #1, #3 and #9/#12 pass findings, kept for compatibility. The NO_SOURCE_FILES notice is the only sign that no source was checked.
 - CLI arguments are not validated. Unknown flags are ignored, the native engines cannot scan a directory given as plain "scan", and with several paths TypeScript uses the first while the native engines use the last.

@@ -46,6 +46,7 @@ var (
 	reExport      = regexp.MustCompile(keywordStart + `export\b\s*((?:type\b\s*)?(?:\{[^{}"]*\}|\*[^"{};()=.]*?))\s*\bfrom\s*"(\d+)"`)
 	dynamicImport = regexp.MustCompile(keywordStart + `(typeof\s+)?import\s*\(\s*"(\d+)"\s*(?:,[^)]*)?\)(?:\s*\.\s*(\w+))?`)
 	requireCall   = regexp.MustCompile(keywordStart + `(import\s+type\s+[\w$]+\s*=\s*)?require\s*\(\s*"(\d+)"\s*\)`)
+	sourcemapOn   = regexp.MustCompile(keywordStart + `(sourcemap|productionBrowserSourceMaps)\s*:\s*true\b`)
 	typeClause    = regexp.MustCompile(`^type(\s*[{*]|\s+[^\s,])`)
 
 	returnKeyword = regexp.MustCompile(`\breturn$`)
@@ -119,6 +120,13 @@ func inspectSource(content, ext string) sourceSignals {
 		usesLenis:     usesAny(lenisPackages),
 		hasTickerSync: tickerSync.MatchString(code),
 	}
+}
+
+// enablesSourcemaps tells whether build config code sets a production source map option to true.
+// Option names are exact.
+func enablesSourcemaps(content string) bool {
+	return hasAnySubstr(content, []string{"sourcemap", "productionBrowserSourceMaps"}) &&
+		sourcemapOn.MatchString(readCode(content, false, &[]string{}))
 }
 
 // isTypeOnly tells whether an import or export clause names only types, so that TypeScript

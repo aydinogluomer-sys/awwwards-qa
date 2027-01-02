@@ -1734,5 +1734,218 @@
     "failures": [],
     "warnings": [],
     "exitCode": 0
+  },
+  {
+    "name": "sourcemap: enabled in vite.config.ts",
+    "files": {
+      "vite.config.ts": "export default { build: { sourcemap: true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: enabled in astro.config.mjs",
+    "files": {
+      "astro.config.mjs": "export default { vite: { build: { sourcemap: true } } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: enabled in svelte.config.js",
+    "files": {
+      "svelte.config.js": "export default { build: { sourcemap: true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: enabled in next.config.mjs",
+    "files": {
+      "next.config.mjs": "export default { productionBrowserSourceMaps: true };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: enabled without whitespace",
+    "files": {
+      "vite.config.ts": "export default { build: { sourcemap:true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: enabled with whitespace and a line break",
+    "files": {
+      "vite.config.ts": "export default { build: { sourcemap :\n    true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: Next.js option with whitespace",
+    "files": {
+      "next.config.js": "module.exports = { productionBrowserSourceMaps  :  true };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: enabled with a comment before the value",
+    "files": {
+      "vite.config.ts": "export default { build: { sourcemap: /* debug */ true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: enabled after a URL string",
+    "files": {
+      "vite.config.ts": "export default { build: { base: \"https://example.com\", sourcemap: true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#3"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "sourcemap: commented-out settings are ignored",
+    "files": {
+      "vite.config.ts": "// sourcemap: true\n/* sourcemap: true */\nexport default {};\n",
+      "next.config.js": "module.exports = {\n  // productionBrowserSourceMaps: true\n};\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "sourcemap: settings in strings and templates are ignored",
+    "files": {
+      "vite.config.ts": "const a = 'sourcemap: true', b = `productionBrowserSourceMaps: true`, c = /sourcemap: true/;\nexport default {};\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "sourcemap: disabled settings are ignored",
+    "files": {
+      "vite.config.ts": "export default { build: { sourcemap: false } };\n",
+      "next.config.js": "module.exports = { productionBrowserSourceMaps: false };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "sourcemap: development-only devSourcemap is ignored",
+    "files": {
+      "vite.config.ts": "export default { css: { devSourcemap: true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "sourcemap: differently cased sourceMap is ignored",
+    "files": {
+      "vite.config.ts": "export default { build: { sourceMap: true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "sourcemap: longer names and values are ignored",
+    "files": {
+      "vite.config.ts": "export default { build: { mysourcemap: true, $sourcemap: true, sourcemap: trueByDefault, other: a ? b.sourcemap : true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "sourcemap: settings outside a root build config are ignored",
+    "files": {
+      "src/options.ts": "export default { build: { sourcemap: true } };\n",
+      "apps/web/vite.config.ts": "export default { build: { sourcemap: true } };\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
   }
 ]

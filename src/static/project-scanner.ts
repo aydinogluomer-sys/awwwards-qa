@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import type { AuditFinding, AuditReport, ScanNotice, StaticScanErrorReport, StaticScanResult } from "../types.js";
 import { CODE_EXTENSIONS, limitDetails, ScanTarget, ScanTargetError, STYLE_EXTENSIONS } from "./scan-target.js";
-import { inspectSource, isServerPath } from "./source-text.js";
+import { enablesSourcemaps, inspectSource, isServerPath } from "./source-text.js";
 
 /** Report label and the npm packages that imply it, in report order. */
 const FRAMEWORK_PACKAGES: ReadonlyArray<readonly [label: string, packages: readonly string[]]> = [
@@ -92,9 +92,7 @@ function auditProject(root: string, started: number): AuditReport {
     if (content === undefined) continue;
 
     if (/^(astro|next|vite|svelte)\.config\./i.test(rel)) {
-      if (/sourcemap\s*:\s*true/i.test(content) || /productionBrowserSourceMaps\s*:\s*true/i.test(content)) {
-        sourcemapLeaks.push(rel);
-      }
+      if (enablesSourcemaps(content)) sourcemapLeaks.push(rel);
     }
 
     if (CODE_EXTENSIONS.has(ext) && !isServerPath(rel) && !rel.toLowerCase().includes("cli.")) {

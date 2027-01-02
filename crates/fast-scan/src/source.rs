@@ -125,6 +125,22 @@ pub fn inspect(content: &str, ext: &str) -> SourceSignals {
     }
 }
 
+/// Whether build config code sets a production source map option to true. Option names are exact.
+pub fn enables_sourcemaps(content: &str) -> bool {
+    let options = ["sourcemap", "productionBrowserSourceMaps"];
+    if !options.iter().any(|option| content.contains(option)) {
+        return false;
+    }
+    let code = read_code(content, false, &mut Vec::new());
+    options.iter().any(|option| {
+        keyword_uses(&code, option).any(|(_, rest)| {
+            after(rest, ":")
+                .and_then(|value| after(value, "true"))
+                .is_some_and(|rest| !rest.bytes().next().is_some_and(is_word))
+        })
+    })
+}
+
 fn is_word(byte: u8) -> bool {
     byte.is_ascii_alphanumeric() || byte == b'_'
 }

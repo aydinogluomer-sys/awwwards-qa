@@ -38,6 +38,8 @@ const RE_EXPORT = new RegExp(String.raw`${START}export\b\s*((?:type\b\s*)?(?:\{[
 const DYNAMIC_IMPORT = new RegExp(String.raw`${START}(typeof\s+)?import\s*\(\s*"(\d+)"\s*(?:,[^)]*)?\)(?:\s*\.\s*(\w+))?`, "g");
 const REQUIRE_CALL = new RegExp(String.raw`${START}(import\s+type\s+[\w$]+\s*=\s*)?require\s*\(\s*"(\d+)"\s*\)`, "g");
 
+const SOURCEMAP_SETTING = new RegExp(String.raw`${START}(sourcemap|productionBrowserSourceMaps)\s*:\s*true\b`);
+
 /**
  * True for paths with a server word, in any case: server, servers, serverside or a compound such
  * as webserver, but not observer or preserver. Words end at separators, digits and camelCase
@@ -64,6 +66,11 @@ export function inspectSource(content: string, ext: string): SourceSignals {
     usesLenis: usesAny(LENIS_PACKAGES),
     syncsLenisWithGsap: TICKER_SYNC.test(code)
   };
+}
+
+/** Whether build config code sets a production source map option to true. Option names are exact. */
+export function enablesSourcemaps(content: string): boolean {
+  return /sourcemap|productionBrowserSourceMaps/.test(content) && SOURCEMAP_SETTING.test(readCode(content, false, []));
 }
 
 /** Whether an import or export clause names only types, so that TypeScript removes it. */

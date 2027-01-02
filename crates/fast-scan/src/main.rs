@@ -110,10 +110,7 @@ fn inspect_file(root: &Path, file: &Path, acc: &mut ScanAccumulator) -> bool {
         || lower_rel.starts_with("next.config.")
         || lower_rel.starts_with("vite.config.")
         || lower_rel.starts_with("svelte.config.");
-    if is_build_config
-        && (content.contains("sourcemap: true")
-            || content.contains("productionBrowserSourceMaps: true"))
-    {
+    if is_build_config && source::enables_sourcemaps(&content) {
         acc.sourcemap_leaks.push(rel.clone());
     }
 
