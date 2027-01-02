@@ -55,13 +55,41 @@ pub struct SourceSignals {
     pub has_ticker_sync: bool,
 }
 
-/// True for paths that name a server in any case. Words such as "observer" and "preserver" do
-/// not count, but a capital S as in "JobServer" always does.
+/// Splits a path into lowercase words at separators, digits and camelCase humps.
+fn path_words(rel: &str) -> Vec<String> {
+    let bytes = rel.as_bytes();
+    let is_lower = |i: usize| bytes.get(i).is_some_and(u8::is_ascii_lowercase);
+    let mut words = vec![String::new()];
+    for (i, byte) in bytes.iter().enumerate() {
+        let hump = byte.is_ascii_uppercase() && i > 0 && (is_lower(i - 1) || is_lower(i + 1));
+        if hump || !byte.is_ascii_alphabetic() {
+            words.push(String::new());
+        }
+        if byte.is_ascii_alphabetic() {
+            if let Some(word) = words.last_mut() {
+                word.push(byte.to_ascii_lowercase() as char);
+            }
+        }
+    }
+    words
+}
+
+/// True for paths with a server word, in any case: server, servers, serverside or a compound
+/// such as webserver, but not observer or preserver. "serverless" counts only as a whole
+/// directory or file name, so serverlessLogo does not.
 pub fn is_server_path(rel: &str) -> bool {
-    let lower = rel.to_ascii_lowercase();
-    lower.match_indices("server").any(|(at, _)| {
-        let before = &lower[..at];
-        rel.as_bytes()[at] == b'S' || !(before.ends_with("ob") || before.ends_with("pre"))
+    path_words(rel).iter().any(|word| {
+        word == "serverside"
+            || word
+                .strip_suffix('s')
+                .unwrap_or(word)
+                .strip_suffix("server")
+                .is_some_and(|prefix| !prefix.ends_with("ob") && !prefix.ends_with("pre"))
+    }) || rel.split('/').any(|segment| {
+        segment
+            .split('.')
+            .next()
+            .is_some_and(|name| name.eq_ignore_ascii_case("serverless"))
     })
 }
 
@@ -459,10 +487,20 @@ mod tests {
             "src/webserver.ts",
             "JobServer.ts",
             "observer/server.ts",
+            "HTTPServer.ts",
+            "src/serverless/a.ts",
+            "Serverless.config.ts",
         ] {
             assert!(is_server_path(path), "{path}");
         }
-        for path in ["observer.ts", "İ/ResizeObserver.ts", "preserveRatio.ts"] {
+        for path in [
+            "observer.ts",
+            "İ/ResizeObserver.ts",
+            "preserveRatio.ts",
+            "serverlessLogo.ts",
+            "my-serverless/a.ts",
+            "OBSERVERS/a.ts",
+        ] {
             assert!(!is_server_path(path), "{path}");
         }
     }

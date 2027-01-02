@@ -38,9 +38,15 @@ const RE_EXPORT = new RegExp(String.raw`${START}export\b\s*((?:type\b\s*)?(?:\{[
 const DYNAMIC_IMPORT = new RegExp(String.raw`${START}(typeof\s+)?import\s*\(\s*"(\d+)"\s*(?:,[^)]*)?\)(?:\s*\.\s*(\w+))?`, "g");
 const REQUIRE_CALL = new RegExp(String.raw`${START}(import\s+type\s+[\w$]+\s*=\s*)?require\s*\(\s*"(\d+)"\s*\)`, "g");
 
-/** True for paths that name a server. Words such as "observer" and "preserver" do not count. */
+/**
+ * True for paths with a server word, in any case: server, servers, serverside or a compound such
+ * as webserver, but not observer or preserver. Words end at separators, digits and camelCase
+ * humps. "serverless" counts only as a whole directory or file name, so serverlessLogo does not.
+ */
 export function isServerPath(rel: string): boolean {
-  return /(?<![oO]b|[pP]re)server/.test(rel);
+  const words = rel.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+/g) ?? [];
+  return words.some((word) => /(?<!ob|pre)servers?$|^serverside$/i.test(word)) ||
+    /(^|\/)serverless(\/|\.|$)/i.test(rel);
 }
 
 export function inspectSource(content: string, ext: string): SourceSignals {

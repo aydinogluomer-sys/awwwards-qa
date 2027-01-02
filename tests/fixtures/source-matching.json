@@ -1585,5 +1585,154 @@
     ],
     "warnings": [],
     "exitCode": 1
+  },
+  {
+    "name": "console call in src/serverlessLogo.ts is reported",
+    "files": {
+      "src/serverlessLogo.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in src/ServerlessLogo.tsx is reported",
+    "files": {
+      "src/ServerlessLogo.tsx": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in src/serverless-logo.ts is reported",
+    "files": {
+      "src/serverless-logo.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in src/serverless-logos/a.ts is reported",
+    "files": {
+      "src/serverless-logos/a.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in src/preserveRatio.ts is reported",
+    "files": {
+      "src/preserveRatio.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in src/intersectionobserver.ts is reported",
+    "files": {
+      "src/intersectionobserver.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console call in src/client.ts is reported",
+    "files": {
+      "src/client.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [
+      "#1"
+    ],
+    "warnings": [],
+    "exitCode": 1
+  },
+  {
+    "name": "console calls below server directories stay exempt",
+    "files": {
+      "server/a.ts": "console.log(1);\n",
+      "Servers/a.ts": "console.log(1);\n",
+      "src/dev-server/a.ts": "console.log(1);\n",
+      "src/serverless/a.ts": "console.log(1);\n",
+      "src/serverside/a.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "console calls in files with a server word stay exempt",
+    "files": {
+      "server.ts": "console.log(1);\n",
+      "src/Server.ts": "console.log(1);\n",
+      "src/JobServer.ts": "console.log(1);\n",
+      "src/HTTPServer.ts": "console.log(1);\n",
+      "src/devserver.js": "console.log(1);\n",
+      "src/page.server.ts": "console.log(1);\n",
+      "src/entry_server.tsx": "console.log(1);\n",
+      "src/serverUtils.ts": "console.log(1);\n",
+      "src/server2.ts": "console.log(1);\n",
+      "serverless.ts": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
+  },
+  {
+    "name": "console calls in command line files stay exempt in any case",
+    "files": {
+      "src/cli.ts": "console.log(1);\n",
+      "src/Cli.ts": "console.log(1);\n",
+      "src/my-CLI.mjs": "console.log(1);\n"
+    },
+    "frameworks": [
+      "vanilla"
+    ],
+    "failures": [],
+    "warnings": [],
+    "exitCode": 0
   }
 ]

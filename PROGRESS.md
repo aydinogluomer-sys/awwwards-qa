@@ -1,6 +1,6 @@
 # Handoff · v2.0.0 → v2.1.0
 
-Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is commit 0a3f9f8. TASK 03B-1 (console and GSAP matching) is commit 859ee99. TASK 03B-2 (import and cleanup parity) is done and committed after it. TASK 03B-3 has not started.
+Baseline commit 0fbfe0a on main. Development happens on develop/v3. v2.1 TASK 01 (Rust build fix and engine baseline) is commit 5985211. TASK 02 (framework detection parity) is commit cdf59d5. TASK 03 (invalid targets and scan integrity) is commit 0a3f9f8. TASK 03B-1 (console and GSAP matching) is commit 859ee99. TASK 03B-2 (import and cleanup parity) is commit 779edad. TASK 03B-3 (server path matching) is done and committed after it.
 
 ## Verified Windows environment · 2027-01-02
 
@@ -148,9 +148,39 @@ Tests: 96 new cases in source-matching.json. Every case there now states exitCod
 
 `npm test` and `npm run test:parity` were run as their parts: one build, then every test file split by engine in parallel. A one-off comparison of 400 random inputs gave equal finding IDs in TypeScript, Go and Rust. That script is not in the repository. Nothing was run on Linux or macOS.
 
-## Next task · v2.1.0 TASK 03B-3
+## TASK 03B-3 · Server path matching · 2027-01-02
 
-Not started. Confirmed defect: a console call in serverlessLogo.ts is skipped, because the path exemption matches "server" inside "serverless". Redesign server path matching on whole path words, and decide how to treat server, servers, serverless, webserver and camelCase names. Make case handling equal for the server and cli. exemptions. Sourcemap matching parity is the other open matching difference.
+Fixed: source checks were skipped for serverlessLogo.ts, because the exemption matched "server" anywhere in the path. The exemption covers every code check (#1, #4a, #4b, #5), not just console calls.
+
+Rule in all engines, in any case. Words end at separators, digits and camelCase humps:
+
+| Path | Treatment |
+| --- | --- |
+| A word server, servers or serverside: server/, page.server.ts, HTTPServer.ts, serverUtils.ts | exempt |
+| A compound ending in server: webserver.ts, devserver.js | exempt |
+| A whole directory or file name serverless: serverless/a.ts, serverless.config.ts | exempt |
+| Any other use of serverless: serverlessLogo.ts, serverless-logo.ts | scanned |
+| observer, preserver and words that only contain the letters: preserveRatio.ts | scanned |
+
+The `cli.` exemption now ignores case in TypeScript too. Its substring match is unchanged.
+
+Migration: TypeScript now skips names such as ServerStatus.tsx and Cli.ts, as Go and Rust already did. Files such as serverless-functions/a.ts, or lowercase compounds such as serveractions.ts, are now scanned and can give new findings.
+
+Limits: the path alone cannot show where code runs. A browser component named ServerStatus.tsx is skipped, and lowercase jobserver.ts is scanned because it ends like observer.
+
+Tests: 10 new cases in source-matching.json, plus more paths in the Go and Rust unit tests. Before the fix 4 cases failed in Go and Rust and 6 in TypeScript.
+
+| Check | Before | After |
+| --- | --- | --- |
+| All tests | 947 tests, 943 passed, 4 skipped at 779edad | 997 tests, 993 passed, 4 skipped |
+| typecheck, build, scan, cargo check, test, clippy, fmt --check, go test, go vet | exit 0 | exit 0 |
+| Self scan, four runs | vanilla, exit 0 | vanilla, no findings, exit 0 |
+
+The suites ran split by engine, as in TASK 03B-2. The four skips are the file symlink cases from TASK 03. Nothing was run on Linux or macOS.
+
+## Next task · v2.1.0
+
+Proposed: sourcemap matching parity, listed under Known gaps. Not started.
 
 ## Known gaps
 
@@ -159,7 +189,6 @@ Not started. Confirmed defect: a console call in serverlessLogo.ts is skipped, b
 - Native engines do not emit the #4a, #4b and #5 pass findings that TypeScript does. Some Go messages differ in wording.
 - crates/fast-scan/Cargo.lock is tracked since cdf59d5. The npm lockfile policy is undecided (roadmap workstream 19).
 
-- From reading the code, not tested: the server and cli. path exemptions are case-sensitive only in TypeScript.
 - From reading the code, not tested: TypeScript accepts flexible whitespace in sourcemap settings while the native engines need exact text, and only the native engines skip target/ directories and paths containing fast-scan.
 - cmd/fast-scan/main.go is not gofmt-formatted. This predates TASK 02 and was left alone to keep the diff small.
 - A project with only package.json still lists the #1, #3 and #9/#12 pass findings, kept for compatibility. The NO_SOURCE_FILES notice is the only sign that no source was checked.

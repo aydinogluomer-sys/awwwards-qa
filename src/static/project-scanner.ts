@@ -97,7 +97,7 @@ function auditProject(root: string, started: number): AuditReport {
       }
     }
 
-    if (CODE_EXTENSIONS.has(ext) && !isServerPath(rel) && !rel.includes("cli.")) {
+    if (CODE_EXTENSIONS.has(ext) && !isServerPath(rel) && !rel.toLowerCase().includes("cli.")) {
       const signals = inspectSource(content, ext);
       if (signals.hasConsoleCall) consoleHits.push(rel);
       usesGsap ||= signals.usesGsap;

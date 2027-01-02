@@ -54,25 +54,46 @@ var (
 	codeAttribute = regexp.MustCompile(`\s(@|:|v-|on[a-z:])[^\s"'=<>]*=$`)
 )
 
-// isServerPath is true for paths that name a server in any case. Words such as "observer" and
-// "preserver" do not count, but a capital S as in "JobServer" always does.
-func isServerPath(rel string) bool {
-	lower := strings.ToLower(rel)
-	if len(lower) != len(rel) {
-		rel = lower // Lowercasing moved the offsets, so capitals cannot be compared.
-	}
-	for from := 0; ; {
-		at := strings.Index(lower[from:], "server")
-		if at < 0 {
-			return false
+// pathWords splits a path into lowercase words at separators, digits and camelCase humps.
+func pathWords(rel string) []string {
+	isUpper := func(i int) bool { return i < len(rel) && rel[i] >= 'A' && rel[i] <= 'Z' }
+	isLower := func(i int) bool { return i < len(rel) && rel[i] >= 'a' && rel[i] <= 'z' }
+	var words []string
+	start := 0
+	for i := 0; i <= len(rel); i++ {
+		letter := isUpper(i) || isLower(i)
+		hump := i > start && isUpper(i) && (isLower(i-1) || isLower(i+1))
+		if letter && !hump {
+			continue
 		}
-		at += from
-		before := lower[:at]
-		if rel[at] == 'S' || !(strings.HasSuffix(before, "ob") || strings.HasSuffix(before, "pre")) {
+		if i > start {
+			words = append(words, strings.ToLower(rel[start:i]))
+		}
+		start = i
+		if !letter {
+			start++
+		}
+	}
+	return words
+}
+
+// isServerPath is true for paths with a server word, in any case: server, servers, serverside or
+// a compound such as webserver, but not observer or preserver. "serverless" counts only as a
+// whole directory or file name, so serverlessLogo does not.
+func isServerPath(rel string) bool {
+	for _, word := range pathWords(rel) {
+		prefix, found := strings.CutSuffix(strings.TrimSuffix(word, "s"), "server")
+		if word == "serverside" || (found && !strings.HasSuffix(prefix, "ob") && !strings.HasSuffix(prefix, "pre")) {
 			return true
 		}
-		from = at + 1
 	}
+	for _, segment := range strings.Split(rel, "/") {
+		name, _, _ := strings.Cut(segment, ".")
+		if strings.EqualFold(name, "serverless") {
+			return true
+		}
+	}
+	return false
 }
 
 func inspectSource(content, ext string) sourceSignals {
